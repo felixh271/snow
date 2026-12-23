@@ -13,6 +13,6 @@ It is one file, `index.html`. No account, key or build step. Open it in a browse
 
 The blended range and confidence levels are rules of thumb and have not been scored against real storms. For decisions that matter, use the [National Weather Service](https://www.weather.gov/).
 
-Maps use [Leaflet](https://leafletjs.com/), [CARTO](https://carto.com/attributions) and [OpenStreetMap](https://www.openstreetmap.org/copyright) base maps, [Open-Meteo's weather map layer](https://github.com/open-meteo/weather-map-layer) (GPL-2.0, loaded from a CDN), and radar from the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/).
+Maps use [Leaflet](https://leafletjs.com/), an Esri light gray base map with [OpenStreetMap](https://www.openstreetmap.org/copyright) data, [Open-Meteo's weather map layer](https://github.com/open-meteo/weather-map-layer) (GPL-2.0, loaded from a CDN), and radar from the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/).
 
 Model data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use). Forecasts and alerts from the National Weather Service.

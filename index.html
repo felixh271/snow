@@ -189,7 +189,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('sm.'+k));localStorage.setItem('sm.'+k,JSON.stringify(v))}catch{return null}};
 let limited=false;
 const S={place:store('place')||{name:'Boston, Massachusetts',lat:42.3584,lon:-71.0598,tz:'America/New_York'},metric:!!store('metric'),ratio:store('ratio')||10,ev:0,sel:'Euro',met:'snow',data:{},ens:[],nws:{},run:0};
-const get=async(u,o)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{...o,signal:c.signal});if(r.status===429)limited=true;if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}};
+const get=async(u,o,again)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{...o,signal:c.signal});if(r.status===429){const why=await r.text().catch(()=>'');limited=!/minut/i.test(why);
+  // a per-minute limit clears by itself, so wait it out once
+  if(!limited&&!again){if(!S.done)$('sub').textContent='The free data service is busy. Trying again in about a minute.';clearTimeout(t);await new Promise(f=>setTimeout(f,61000));return get(u,o,1)}}if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}};
 // ---------- units ----------
 // internal: water in mm, snow in inches of depth, temp C, wind km/h
 const sn=mm=>mm/25.4*S.ratio;
@@ -483,8 +485,8 @@ const p2=n=>String(n).padStart(2,'0'),runPath=t=>{const d=new Date(t*1000);retur
 const sec=s=>Date.parse(s)/1000;
 // newest run that reaches the end of the storm; some runs of the day are shorter than others
 async function pickRun(d,end){
- const j=await get(BK+d+'/latest.json'),ref=sec(j.reference_time),mk=(m,t)=>({ref:t,vars:m.variables||[],ts:m.valid_times,last:sec(m.valid_times.at(-1))});let best=mk(j,ref);if(best.last>=end)return best;
- const f=Math.floor(ref/21600)*21600;for(const t of [f,f-21600,f-43200]){if(t===ref)continue;try{const m=mk(await get(BK+d+'/'+runPath(t)+'meta.json'),t);if(m.last>best.last)best=m;if(best.last>=end)break}catch{}}
+ const j=await get(BK+d+'/latest.json',{cache:'no-store'}),ref=sec(j.reference_time),mk=(m,t)=>({ref:t,vars:m.variables||[],ts:m.valid_times,last:sec(m.valid_times.at(-1))});let best=mk(j,ref);if(best.last>=end)return best;
+ const f=Math.floor(ref/21600)*21600;for(const t of [f,f-21600,f-43200]){if(t===ref)continue;try{const m=mk(await get(BK+d+'/'+runPath(t)+'meta.json',{cache:'no-store'}),t);if(m.last>best.last)best=m;if(best.last>=end)break}catch{}}
  return best}
 const mapWin=()=>{const e=S.events[S.ev],a=hour0();return S.mk==='temp'||!e?{a,b:a+72*H,n:'the next 3 days'}:{a:Math.max(a,e.a-H),b:e.b,n:'this storm'}};
 const box=()=>{const {lat,lon}=S.place;return{s:Math.max(-80,lat-3.5),n:Math.min(80,lat+3.5),w:lon-6.6,e:lon+6.6}};
@@ -522,8 +524,8 @@ async function drawMap(){
  try{await libs()}catch{$('mload').textContent='The map tools could not load. Check your connection and pick a map again.';return}
  if(job!==G.job)return;const pl=[S.place.lat,S.place.lon],B=box();
  if(!G.map){G.map=L.map('map',{zoomSnap:.5,minZoom:4,maxZoom:10,scrollWheelZoom:false}).setView(pl,7);G.map.createPane('wx').style.zIndex=350;G.map.createPane('lab').style.zIndex=450;G.map.getPane('lab').style.pointerEvents='none';
-  const at='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>, <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://mesonet.agron.iastate.edu/">IEM</a>';
-  const u=s=>`https://{s}.basemaps.cartocdn.com/${s}/{z}/{x}/{y}{r}.png`;G.base=L.tileLayer(u('light_nolabels'),{attribution:at}).addTo(G.map);G.lab=L.tileLayer(u('light_only_labels'),{pane:'lab'}).addTo(G.map);
+  const at='Map: Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Data: <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://mesonet.agron.iastate.edu/">IEM</a>';
+  const u=s=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_${s}/MapServer/tile/{z}/{y}/{x}`;G.base=L.tileLayer(u('Base'),{attribution:at}).addTo(G.map);G.lab=L.tileLayer(u('Reference'),{pane:'lab'}).addTo(G.map);
   G.map.on('click',x=>{if(G.val&&S.mk!=='radar')L.popup().setLatLng(x.latlng).setContent('<b>'+esc(G.val(x.latlng.lat,x.latlng.lng))+'</b>').openOn(G.map)})}
  G.map.invalidateSize();G.map.closePopup();const pk=pl.join();if(G.pk!==pk){G.pk=pk;G.map.setView(pl,7);G.pin?.remove();G.pin=L.circleMarker(pl,{radius:7,color:'#10183a',weight:3,fillColor:'#ff6a1f',fillOpacity:1}).addTo(G.map).bindTooltip('',{permanent:true,direction:'top',offset:[0,-6]})}
  if(rad){G.ov?.remove();G.ov=null;G.cur=null;G.pin.closeTooltip();clearRadar();G.rad=Array.from({length:11},(_,i)=>{const m=(10-i)*5;return L.tileLayer(`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913${m?'-m'+p2(m)+'m':''}/{z}/{x}/{y}.png?_=${Math.floor(Date.now()/3e5)}`,{opacity:0,pane:'wx'}).addTo(G.map)});$('mslide').max=10;slide(10);$('mload').hidden=true;$('mcap').textContent='What radar sees right now. US only. Press Play for the last 50 minutes. Greens are light, yellows and reds are heavy. Snow looks fainter than rain.';return}
