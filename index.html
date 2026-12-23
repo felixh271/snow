@@ -113,12 +113,13 @@ th{font-weight:600;font-size:14px;color:var(--mute)}th:first-child,td:first-chil
 #mkind{margin-bottom:8px}.leaflet-tooltip{font:700 16px "Barlow Condensed",sans-serif}
 @media(max-width:560px){#mleg i{width:31px}#mt{min-width:96px}}
 @media(prefers-color-scheme:dark){#map .leaflet-tile-pane,#map .leaflet-lab-pane{filter:invert(.92) hue-rotate(180deg)}}
+.leaflet-lab-pane{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 </style>
 <section id="maps" hidden><div class="w"><h2>Maps</h2><p id="mwhat"></p>
 <div class="seg" id="mkind" role="group" aria-label="Map type"></div><div class="seg" id="mmod" role="group" aria-label="Map model"></div>
 <div id="mbox"><div id="map"></div><div id="mload" role="status">Loading the map</div></div>
 <div id="mbar"><button id="mplay">Play</button><input id="mslide" type="range" min="0" max="0" value="0" aria-label="Time on the map"><span id="mt"></span></div>
-<div id="mleg"></div><p id="mcap" style="font-weight:600"></p><p class="note">Each model map downloads about 4 to 8 MB. Maps use the raw model grid, so they can differ a little from the bars above. The Euro map is coarser than the Euro forecast. ICON has no map here.</p></div></section>
+<div id="mleg"></div><p id="mcap" style="font-weight:600"></p><p class="note">Each model map downloads about 4 to 8 MB. Maps use the raw model grid, so they can differ a little from the bars above. The Euro map is coarser than the Euro forecast. ICON and NBM have no map here.</p></div></section>
 
 <style>
 #lines{display:block;width:100%;height:320px;touch-action:pan-y}#lines text{font:500 14px Barlow,sans-serif;fill:var(--mute)}
@@ -473,7 +474,7 @@ function hourly(){
 const amt1=x=>{const s=depth(sn(x.w)),rn=x.p-x.w,o=[];if(s>=.05)o.push(nice(s)+' '+lenU()+' snow');if(rn>=.13)o.push(nliq(rn)+' '+liqU()+' rain');return o.join(', ')||(x.wet?'trace':'')};
 // ---------- maps ----------
 // Model maps add up the raw hourly grids from Open-Meteo's public archive, so every model is drawn with the same colors and snow ratio.
-const DOM={HRRR:'ncep_hrrr_conus',RRFS:'ncep_rrfs_conus',HRDPS:'cmc_gem_hrdps',RDPS:'cmc_gem_rdps_10km',Euro:'ecmwf_ifs025','Euro AI':'ecmwf_aifs025_single',GFS:'ncep_gfs013','GFS AI':'ncep_aigfs025',Canada:'cmc_gem_gdps_15km','UK Met':'ukmo_global_deterministic_10km',NBM:'ncep_nbm_conus'};
+const DOM={HRRR:'ncep_hrrr_conus',RRFS:'ncep_rrfs_conus',HRDPS:'cmc_gem_hrdps',RDPS:'cmc_gem_rdps_10km',Euro:'ecmwf_ifs025','Euro AI':'ecmwf_aifs025_single',GFS:'ncep_gfs013','GFS AI':'ncep_aigfs025',Canada:'cmc_gem_gdps_15km','UK Met':'ukmo_global_deterministic_10km'};
 const BK='https://openmeteo.s3.amazonaws.com/data_spatial/';
 const SN=['#d6e8fb','#a9cdf5','#76acec','#4487de','#1f61c4','#143f97','#4b2a9b','#8a2fa8','#c93f9d','#f27fb2'],WA=['#d9f0e6','#a8dccb','#70c3b1','#3aa596','#17827a','#0b5f63','#083f52','#3d2f73','#7a2f86','#b8417f'],TE=['#3b2a7a','#2f55b8','#4d8bdc','#8fbdee','#cfe2f7','#fde3c8','#f9b98a','#ee8350','#d4502f','#9c2420'];
 const SCALE=()=>S.mk==='snow'?{c:SN,b:S.metric?[.5,2.5,5,10,15,20,30,45,60,90]:[.1,1,2,4,6,8,12,18,24,36],u:lenU(),of:v=>depth(sn(v)),n:'Snow'}:S.mk==='water'?{c:WA,b:S.metric?[1,2.5,6,12,20,25,40,50,75,100]:[.05,.1,.25,.5,.75,1,1.5,2,3,4],u:liqU(),of:liq,n:'Rain and melted snow'}:{c:TE,b:S.metric?[-99,-20,-12,-6,-3,0,5,10,18,26]:[-99,0,10,20,26,32,40,50,65,80],u:'°',of:v=>S.metric?v:v*9/5+32,n:'Temperature'};
@@ -485,6 +486,7 @@ const p2=n=>String(n).padStart(2,'0'),runPath=t=>{const d=new Date(t*1000);retur
 const sec=s=>Date.parse(s)/1000;
 // newest run that reaches the end of the storm; some runs of the day are shorter than others
 async function pickRun(d,end){
+ end-=6*H; // a fresh run that nearly reaches the end beats an older one that does
  const j=await get(BK+d+'/latest.json',{cache:'no-store'}),ref=sec(j.reference_time),mk=(m,t)=>({ref:t,vars:m.variables||[],ts:m.valid_times,last:sec(m.valid_times.at(-1))});let best=mk(j,ref);if(best.last>=end)return best;
  const f=Math.floor(ref/21600)*21600;for(const t of [f,f-21600,f-43200]){if(t===ref)continue;try{const m=mk(await get(BK+d+'/'+runPath(t)+'meta.json',{cache:'no-store'}),t);if(m.last>best.last)best=m;if(best.last>=end)break}catch{}}
  return best}
@@ -507,7 +509,7 @@ const my=d=>Math.log(Math.tan(Math.PI/4+d*Math.PI/360)),imy=y=>(Math.atan(Math.e
 function paintMap(){
  const D=G.cur;if(!D||!G.map)return;const f=D.st[Math.min(G.i,D.st.length-1)],{B}=D,sc=SCALE(),W=420,y0=my(B.n),y1=my(B.s),Hh=Math.round(W*(y0-y1)/((B.e-B.w)*Math.PI/180)),c=G.cv??=document.createElement('canvas');c.width=W;c.height=Hh;
  const x=c.getContext('2d'),im=x.createImageData(W,Hh),rgb=sc.c.map(s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)));
- for(let r=0,o=0;r<Hh;r++){const la=imy(y0+(y1-y0)*(r+.5)/Hh);for(let q=0;q<W;q++,o+=4){const v=sc.of(D.g.getLinearInterpolatedValue(f.v,la,B.w+(B.e-B.w)*(q+.5)/W));if(!(v>=sc.b[0]))continue;let i=0;while(i<9&&v>=sc.b[i+1])i++;im.data[o]=rgb[i][0];im.data[o+1]=rgb[i][1];im.data[o+2]=rgb[i][2];im.data[o+3]=210}}
+ for(let r=0,o=0;r<Hh;r++){const la=imy(y0+(y1-y0)*(r+.5)/Hh);for(let q=0;q<W;q++,o+=4){const v=sc.of(D.g.getLinearInterpolatedValue(f.v,la,B.w+(B.e-B.w)*(q+.5)/W));if(!(v>=sc.b[0]))continue;let i=0;while(i<9&&v>=sc.b[i+1])i++;im.data[o]=rgb[i][0];im.data[o+1]=rgb[i][1];im.data[o+2]=rgb[i][2];im.data[o+3]=172}}
  x.putImageData(im,0,0);const url=c.toDataURL(),bd=[[B.s,B.w],[B.n,B.e]];if(G.ov){G.ov.setUrl(url);G.ov.setBounds(bd)}else G.ov=L.imageOverlay(url,bd,{pane:'wx'}).addTo(G.map);
  const here=sc.of(D.g.getLinearInterpolatedValue(f.v,S.place.lat,S.place.lon)),val=v=>S.mk==='temp'?Math.round(v)+'°':(S.mk==='snow'||S.metric?nice(v):v.toFixed(2))+' '+sc.u;
  G.val=(la,lo)=>{const v=sc.of(D.g.getLinearInterpolatedValue(f.v,la,lo));return v===v?val(v):'no data'};

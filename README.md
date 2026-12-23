@@ -6,7 +6,7 @@ A weather page that shows what each forecast model says, side by side, and expla
 - A range, a confidence level with its reason, and the change since yesterday
 - Counts from about 140 ensemble runs
 - Hour-by-hour forecast for ten days, for all models together or any one of them
-- Storm-total snow and rain maps for 11 models, temperature maps, and live US radar
+- Storm-total snow and rain maps for 10 models, temperature maps, and live US radar
 - NWS alerts and forecaster notes, with jargon explained
 
 It is one file, `index.html`. No account, key or build step. Open it in a browser, or serve it with GitHub Pages.
