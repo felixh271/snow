@@ -5,6 +5,8 @@ A weather page that shows what each forecast model says, side by side, and expla
 - 12 models per storm (HRRR, RRFS, Euro, GFS, ICON, Canadian, UK Met, NBM and two AI models), plus the official National Weather Service number
 - A range, a confidence level with its reason, and the change since yesterday
 - Counts from about 140 ensemble runs
+- A written forecast for each storm, and a blended map with low, most likely and high versions
+- Storm track: each model's low-pressure center on one map, with a plain read on how they disagree
 - Hour-by-hour forecast for ten days, for all models together or any one of them
 - Storm-total snow and rain maps for 10 models, temperature maps, and live US radar
 - NWS alerts and forecaster notes, with jargon explained
