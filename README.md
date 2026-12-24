@@ -5,6 +5,13 @@ A weather page that shows what each forecast model says, side by side, and expla
 - 12 models per storm (HRRR, RRFS, Euro, GFS, ICON, Canadian, UK Met, NBM and two AI models), plus the official National Weather Service number
 - A written forecast for each storm, a boom or bust chart from about 140 simulated storms, and a check on how each model has swung between runs
 - Snow maps with printed totals for 10 models, at 10:1 or the Kuchera ratio, for one storm or the whole run, plus a blended map, side-by-side comparison, temperature and live US radar
+- Watch it pile up: the storm in a front yard, hour by hour, for any model
+- Beat the models: make your own call, graded later against local observers
+- Snow, sleet or rain: follow a flake through the real air above town
+- The steering wheel: jet stream map, GFS and Euro
+- Ground: White Christmas history, this winter against normal, what actually fell
+- Scoreboard: how far each model missed near you lately
+- Live radar and satellite, installs to a phone, opens offline
 - Storm track: each model's low-pressure center on one map
 - Ten-day hourly forecast and a travel trouble strip
 - Ski view: ranks nearby mountains by base and summit snow

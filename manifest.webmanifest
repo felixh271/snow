@@ -1,0 +1,38 @@
+{
+ "name": "Snow Models",
+ "short_name": "Snow",
+ "description": "What each weather model says about the next storm, and why they disagree.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Maps",
+   "url": "./#maps"
+  },
+  {
+   "name": "Storm track",
+   "url": "./#track"
+  },
+  {
+   "name": "On the ground",
+   "url": "./#ground"
+  }
+ ]
+}
