@@ -413,7 +413,7 @@ async function load(auto){
  const all=Promise.all(M.map(m=>loadModel(m,base).then(d=>{D[m.k]=d}).catch(()=>{}).finally(()=>{if(!ok())return;S.pending--;if(shown&&D[m.k]){clearTimeout(S.lt2);S.lt2=setTimeout(show,300)}})));
  await Promise.race([all,new Promise(f=>setTimeout(f,5000))]);
  if(!Object.keys(D).length||auto)await all;if(!ok())return;
- if(!Object.keys(D).length){if(!auto){$('head').textContent="Can't reach the models";$('sub').textContent=limited?'The free data service says it has had too many requests from this internet connection today. It resets daily. Shared networks such as a campus can use it up for everyone.':'Check your internet connection, then reload.'}return}
+ if(!Object.keys(D).length){if(!auto){clearTimeout(S.again);S.again=setTimeout(()=>{if(ok()&&!S.done)load()},(limited?20:2)*60e3);$('head').textContent="Can't reach the models";$('sub').textContent=limited?'The free data service says it has had too many requests from this internet connection today. It resets daily, and this page keeps trying. Shared networks such as a campus can use it up for everyone.':'Check your internet connection. This page keeps trying by itself.'}return}
  show();
  all.then(()=>{if(!ok())return;show();{const Q=M.filter(m=>D[m.k]),one=async()=>{for(let m;ok()&&(m=Q.shift());)await loadPrev(m,base).then(h=>{if(ok()&&h){PV[m.k]=h;later()}}).catch(()=>{})};one();one()}});
  S.ensDone=0;Promise.allSettled(ENS.map(e=>loadEns(e,base).then(x=>{if(ok()&&x.mem.length)EN2.push(x)}))).then(()=>{if(ok()){S.ens=EN2;S.ensDone=1;draw()}});
