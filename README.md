@@ -10,7 +10,8 @@ A weather page that shows what each forecast model says, side by side, and expla
 - Two weeks out: which way the odds lean, against normal
 - Since you last looked: what changed between visits
 - Watch it pile up: the storm in a front yard, hour by hour, for any model
-- Beat the models: make your own call, graded later against local observers
+- Play tab: call the storm, get graded against local observers, earn ranks and badges
+- Challenge links: friends' calls travel inside the link, so there is no server and no account
 - Snow, sleet or rain: follow a flake through the real air above town
 - The steering wheel: jet stream map, GFS and Euro
 - Ground: White Christmas history, this winter against normal, what actually fell

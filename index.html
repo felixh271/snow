@@ -30,7 +30,7 @@ a{color:inherit}.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 thead th{font-weight:600;font-size:14px;color:var(--mute)}th:first-child,td:first-child{text-align:left}
-body[data-v=storm] section:not(.v-storm),body[data-v=maps] section:not(.v-maps),body[data-v=track] section:not(.v-track),body[data-v=hourly] section:not(.v-hourly),body[data-v=mountains] section:not(.v-mountains),body[data-v=ground] section:not(.v-ground),body[data-v=why] section:not(.v-why){display:none}
+body[data-v=storm] section:not(.v-storm),body[data-v=maps] section:not(.v-maps),body[data-v=track] section:not(.v-track),body[data-v=hourly] section:not(.v-hourly),body[data-v=mountains] section:not(.v-mountains),body[data-v=ground] section:not(.v-ground),body[data-v=play] section:not(.v-play),body[data-v=why] section:not(.v-why){display:none}
 body:not([data-v=storm]) :is(#say,#chart,#key,#live){display:none}body[data-v=storm] #mini{display:none}
 main>section:first-of-type{border-top:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -71,10 +71,11 @@ main>section:first-of-type{border-top:0}
 #nav{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}#nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(14px,calc((100vw - 1180px)/2 + 14px))}
 #nav a{flex:none;min-height:52px;display:flex;align-items:center;gap:8px;padding:0 14px;text-decoration:none;font-weight:600;border-bottom:4px solid transparent;color:var(--mute)}#nav a[aria-current=page]{color:var(--ink);border-color:var(--hot)}#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){#say{grid-template-columns:1fr;padding-top:10px}#chart{--h:230px}#now{margin-left:0;order:3}#acts{flex:1 1 100%;gap:7px}#top .g{padding:0 10px;font-size:15px}
- body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}#nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:1200;border:0;border-top:1px solid var(--line);padding:0 2px env(safe-area-inset-bottom);gap:0;overflow:visible}#nav a{flex:1;flex-direction:column;gap:2px;justify-content:center;min-height:60px;padding:0 1px;font-size:13px;line-height:1;border:0;border-top:4px solid transparent}#chart .scroll,.fade{-webkit-mask:linear-gradient(90deg,#000 88%,#0003);mask:linear-gradient(90deg,#000 88%,#0003)}}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}#nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:1200;border:0;border-top:1px solid var(--line);padding:0 2px env(safe-area-inset-bottom);gap:0;overflow:visible}#nav a{flex:1;flex-direction:column;gap:2px;justify-content:center;min-height:60px;padding:0 1px;font:600 14.5px/1 var(--cond);letter-spacing:.01em;border:0;border-top:4px solid transparent}#chart .scroll,.fade{-webkit-mask:linear-gradient(90deg,#000 88%,#0003);mask:linear-gradient(90deg,#000 88%,#0003)}}
 </style>
 <nav id="nav" aria-label="Views">
 <a href="#storm"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>Storm</a>
+<a href="#play"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Play</a>
 <a href="#maps"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Maps</a>
 <a href="#track"><svg viewBox="0 0 24 24"><path d="M4 20c1-9 6-3 8-9s3-7 8-7"/><circle cx="4" cy="20" r="1.6"/><circle cx="12" cy="11" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg>Track</a>
 <a href="#hourly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Hourly</a>
@@ -139,30 +140,6 @@ abbr{text-decoration:underline dotted var(--hot) 2px;text-underline-offset:3px;c
 <div class="go"><button class="btn" id="cgo">See our forecast map</button><button class="btn alt" id="cgt">See the storm track</button><button class="btn alt" id="card">Save a share image</button></div></div></section>
 <style>#rankp{position:relative;margin-top:16px}#rankp svg{display:block;width:100%;touch-action:pan-y}#ranktip{position:absolute;top:0;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}#ranktop{max-width:560px;margin-top:18px}</style>
 <section id="rank" class="v-storm" hidden><div class="w"><h2>How big is this, really?</h2><p>This storm next to every snowstorm in the local logbook.</p><p id="ranksay" class="lead" role="status">Opening the logbook.</p><div id="rankp" hidden><svg id="ranksvg" role="img"></svg><div id="ranktip" hidden></div></div><div class="scroll"><table id="ranktop"></table></div><p class="note" id="ranknote" style="margin-top:12px"></p></div></section>
-
-<style>
-#gameNow{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:12px 48px;align-items:center;margin-bottom:26px}
-@media(max-width:760px){#gameNow{grid-template-columns:1fr}}
-#gameStake{position:relative;width:100%;max-width:400px;border-radius:8px;background:var(--soft)}
-.game-svg{display:block;width:100%;max-width:400px;height:auto;border-radius:8px;background:var(--soft)}
-.game-svg text{font:500 14px Barlow,sans-serif;fill:var(--ink)}.game-svg .tk{fill:var(--mute)}.game-svg .bd{font-weight:600}.game-svg .you{fill:var(--hot);font-weight:600}.game-svg .big{font:700 40px var(--cond)}
-#gameHit{position:absolute;left:0;top:0;bottom:0;width:57%;touch-action:none;cursor:ns-resize}
-#gameIn{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-#gameStake:has(#gameIn:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
-#gameSide h3{font-size:clamp(34px,5vw,52px);margin-bottom:8px}
-.game-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 6px}.game-row .btn.alt.sq{width:52px;padding:0;font-size:24px}
-#gameRec{display:flex;flex-wrap:wrap;gap:12px 40px;margin:12px 0 18px}#gameRec div{display:flex;flex-direction:column-reverse}#gameRec dt{font-size:14px;color:var(--mute)}#gameRec dd{margin:0;font:700 34px/1.1 var(--cond)}
-#gameHist details{border-top:1px solid var(--line)}#gameHist summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:500}#gameHist summary b{margin-right:10px}
-.game-res{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:12px 48px;align-items:center;padding:6px 0 22px}@media(max-width:760px){.game-res{grid-template-columns:1fr}}
-#gameDay{border-top:1px solid var(--line);padding-top:22px;margin-top:26px}#gameDay p{margin:10px 0}
-#gameDay ol{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:620px}
-#gameDay ol li{background:var(--soft);color:var(--mute);padding:10px 4px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.15}#gameDay ol li[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}
-#gameDay ul{margin:0 0 10px;padding-left:20px}#gameDay summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
-</style>
-<section id="game" class="v-storm" hidden><div class="w"><h2>Beat the models</h2><p>Make your own call before the storm. Afterward it is graded against what people nearby measured.</p>
-<div id="gameNow"><div id="gameStake"><div id="gamePic"></div><input type="range" id="gameIn"><div id="gameHit"></div></div><div id="gameSide"></div></div>
-<div id="gameLog" hidden><h3>Your record</h3><dl id="gameRec"></dl><div id="gameHist"></div></div>
-<div id="gameDay" hidden></div></div></section>
 
 <style>
 #airBox{position:relative;margin-top:14px}#airC{display:block;width:100%;height:470px;touch-action:pan-y;cursor:crosshair}
@@ -252,6 +229,49 @@ abbr{text-decoration:underline dotted var(--hot) 2px;text-underline-offset:3px;c
 
 <style>#ratio{align-items:center;margin-bottom:14px}#lines{display:block;width:100%;height:320px;touch-action:pan-y}#lines text{font:500 14px Barlow,sans-serif;fill:var(--mute)}#plot{position:relative}#tip{position:absolute;top:6px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.45;min-width:150px}#tip div{display:flex;justify-content:space-between;gap:16px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:30px 36px}#cards article{border-top:3px solid var(--ink);padding-top:12px}#cards p{margin:8px 0 0}#cards .note{margin-top:4px}#more summary{cursor:pointer;font:700 22px var(--cond);min-height:36px}#more p{margin:10px 0 0}footer{background:var(--soft);padding:26px 0}</style>
+<style>
+#crewres{border:2px solid var(--ink);border-radius:10px;padding:22px;margin-bottom:34px;position:relative;overflow:hidden}#crewres>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#crewres .m{font:700 clamp(64px,14vw,120px)/1 var(--cond);margin:6px 0 2px}#crewres h3{margin:0}#crewres:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr)}#crewres>*{min-width:0;max-width:720px;width:100%}#crewres>canvas{max-width:none}
+.crewbars{list-style:none;margin:18px 0;padding:0;display:grid;gap:6px}.crewbars li{display:grid;grid-template-columns:24px minmax(0,150px) minmax(0,1fr) 64px;gap:10px;align-items:center;min-height:32px}.crewbars i{display:block;height:20px;border-radius:4px;background:var(--line);min-width:3px}.crewbars .h i{background:var(--hot)}.crewbars .y{font-weight:700}.crewbars .y i{background:var(--ink)}.crewbars span:last-child{text-align:right;font-weight:600}.crewbars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){#crewres.go .crewbars li{animation:crewin .45s both;animation-delay:calc(1.7s + var(--d)*.12s)}#crewres.go .crewxp{animation:crewin .5s both;animation-delay:calc(1.9s + var(--n)*.12s)}}@keyframes crewin{from{opacity:0;transform:translateX(-14px)}}
+.crewxp{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px 26px}.crewxp b{font:700 26px/1 var(--cond);margin-right:6px}
+#crewlv{display:flex;flex-wrap:wrap;gap:14px 44px;align-items:flex-end;margin-top:18px}#crewlv .r{font:700 clamp(40px,7vw,64px)/1 var(--cond)}#crewlv .p{flex:1 1 260px;max-width:520px}#crewlv .p div{height:14px;border-radius:7px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}#crewlv .p div i{display:block;height:100%;background:var(--hot)}#crewlv p{margin:0 0 6px}
+#crewlist{list-style:none;margin:16px 0;padding:0;max-width:620px}#crewlist li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:12px 0}#crewlist li:last-child{border-bottom:1px solid var(--line)}#crewlist small{display:block;color:var(--mute);font-size:14px}#crewlist b:last-child{font:700 26px/1.1 var(--cond);text-align:right}#crewlist .q{color:var(--mute);font:500 15px/1.3 Barlow,sans-serif!important}
+.crewrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.crewrow input{min-height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:500 17px Barlow,sans-serif;width:220px;max-width:100%}
+#crewtab{max-width:720px}#crewtab .y td,#crewtab .y th{font-weight:700;background:var(--soft)}#crewtab td:first-child{width:34px}#crewtab th:nth-child(2){text-align:left}#crewx h3{margin:34px 0 10px}@media(max-width:600px){#crewtab th:nth-child(4),#crewtab td:nth-child(4){display:none}#crewtab th,#crewtab td{padding-inline:6px}.crewbars li{grid-template-columns:20px minmax(0,96px) minmax(0,1fr) 54px;gap:8px}}
+#crewbg{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}#crewbg svg{width:58px;height:58px;display:block;margin-bottom:8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#crewbg li{color:var(--mute)}#crewbg li svg circle.r{fill:var(--soft);stroke:var(--line)}#crewbg .on{color:var(--ink)}#crewbg .on svg{color:var(--btn-ink,#fff)}#crewbg .on svg circle.r{fill:var(--hot);stroke:var(--hot)}#crewbg b{display:block}#crewbg span{font-size:14px;line-height:1.35;display:block}
+#nav a.dot{position:relative}#nav a.dot::after{content:"";position:absolute;top:8px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:var(--warn)}
+#crewgo{margin:0 0 18px 8px}body:not([data-v=storm]) #crewgo{display:none}
+body[data-v=play] #mini,body[data-v=play] #storms button :not(b){display:none}
+</style>
+<section id="crewme" class="v-play" hidden><div class="w"><div id="crewres" hidden></div><h2>Beat the models</h2><p>Call the storm before it hits. Beat the models, beat your friends, climb the ranks.</p><p id="crewin" class="lead" role="status" hidden></p><div id="crewlv"></div></div></section>
+<section id="crewx" class="v-play" hidden><div class="w"><h2>Your crew</h2><p>Same storm, same ruler. See who called it.</p><ul id="crewlist"></ul><div id="crewact"></div><p id="crewmsg" class="note" role="status"></p><h3>Season standings</h3><div id="crewst"></div></div></section>
+<section id="crewb" class="v-play" hidden><div class="w"><h2>Badges</h2><p id="crewbn"></p><ul id="crewbg"></ul><details id="crewhow" style="margin-top:26px"><summary style="cursor:pointer;min-height:44px;font-weight:600">How scoring works</summary><p class="note">Every storm is worth up to 100 for accuracy. A perfect call gets 100, and the score drops as you miss, reaching zero when you are off by three quarters of what fell (or by 3 inches in a small storm). Models are scored the same way, and the season table adds up those scores.</p><p class="note">Points for your rank also count extras: 10 for playing, 5 for each model you beat, 50 for a bullseye (within half an inch), up to 25 for locking in early, and 25 for a bold call that went against our forecast by 3 inches or more and won.</p><p class="note">Everything is kept in this browser. Friends' calls arrive only through links, and each phone does its own grading from the same public reports. It runs on the honor system.</p></details></div></section>
+
+<style>
+#gameNow{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:12px 48px;align-items:center;margin-bottom:26px}
+@media(max-width:760px){#gameNow{grid-template-columns:1fr}}
+#gameStake{position:relative;width:100%;max-width:400px;border-radius:8px;background:var(--soft)}
+.game-svg{display:block;width:100%;max-width:400px;height:auto;border-radius:8px;background:var(--soft)}
+.game-svg text{font:500 14px Barlow,sans-serif;fill:var(--ink)}.game-svg .tk{fill:var(--mute)}.game-svg .bd{font-weight:600}.game-svg .you{fill:var(--hot);font-weight:600}.game-svg .big{font:700 40px var(--cond)}
+#gameHit{position:absolute;left:0;top:0;bottom:0;width:57%;touch-action:none;cursor:ns-resize}
+#gameIn{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+#gameStake:has(#gameIn:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
+#gameSide h3{font-size:clamp(34px,5vw,52px);margin-bottom:8px}
+.game-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 6px}.game-row .btn.alt.sq{width:52px;padding:0;font-size:24px}
+#gameRec{display:flex;flex-wrap:wrap;gap:12px 40px;margin:12px 0 18px}#gameRec div{display:flex;flex-direction:column-reverse}#gameRec dt{font-size:14px;color:var(--mute)}#gameRec dd{margin:0;font:700 34px/1.1 var(--cond)}
+#gameHist details{border-top:1px solid var(--line)}#gameHist summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:500}#gameHist summary b{margin-right:10px}
+.game-res{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:12px 48px;align-items:center;padding:6px 0 22px}@media(max-width:760px){.game-res{grid-template-columns:1fr}}
+#gameDay{border-top:1px solid var(--line);padding-top:22px;margin-top:26px}#gameDay p{margin:10px 0}
+#gameDay ol{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:620px}
+#gameDay ol li{background:var(--soft);color:var(--mute);padding:10px 4px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.15}#gameDay ol li[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}
+#gameDay ul{margin:0 0 10px;padding-left:20px}#gameDay summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+</style>
+<section id="game" class="v-play" hidden><div class="w"><h2>Make your call</h2><p>Lock a number before the storm. Afterward it is graded against what people nearby measured.</p>
+<div id="gameNow"><div id="gameStake"><div id="gamePic"></div><input type="range" id="gameIn"><div id="gameHit"></div></div><div id="gameSide"></div></div>
+<div id="gameLog" hidden><h3>Your record</h3><dl id="gameRec"></dl><div id="gameHist"></div></div>
+<div id="gameDay" hidden></div></div></section>
+
 <style>
 .ground-call{font:700 clamp(38px,5.5vw,64px)/1 var(--cond);margin:4px 0 10px}
 .ground-ev{list-style:none;padding:0;margin:20px 0 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px 32px}
@@ -817,7 +837,7 @@ function call(e){
  $('ch').textContent=`Our forecast: ${ft('h',e.start-H).replace(/,? [\d:]+ [AP]M/,'')} storm`;
  const g=wq(e.v.filter(r=>r.g).map(r=>[r.g,1]),.5),rs=e.v.filter(r=>r.p>2).map(r=>r.w/r.p),split=rs.some(x=>x>.6)&&rs.some(x=>x<.3);
  $('cbest').textContent=far?`${snow?'Snow':'Rain'} looks ${st.mid>=(snow?1:2.54)?'likely':'possible'}, but a firm number this far out would be a guess. The models center on about ${snow?round(c2(st.mid)):f(c2(st.mid))} ${u}, and anything from ${snow?round(c2(st.lo)):f(c2(st.lo))} to ${snow?round(c2(st.hi)):f(c2(st.hi))} is on the table.`:`Best guess: about ${snow?round(c2(st.mid)):f(c2(st.mid))} ${u} of ${snow?'snow':'rain'}. Anything from ${snow?round(c2(st.lo)):f(c2(st.lo))} to ${snow?round(c2(st.hi)):f(c2(st.hi))} would be no surprise.`;
- {const cp=camps(e);if(cp)$('cbest').textContent=cp}
+ {const cp=camps(e);if(cp)$('cbest').textContent=cp;else if(S.pending&&e.v.length<4)$('cbest').textContent=`Only ${e.v.length} model${e.v.length>1?'s':''} in so far. Waiting for the rest before making a call.`}
  $('cph').innerHTML=phases(e).map(p=>{const rn=p.ty==='rain'&&sn(p.w)>=.5?1:0,nm={snow:['Light snow','Steady snow','Heavy snow'],rain:rn?['Light, mostly rain','Mostly rain','Heavy, mostly rain']:['Light rain','Steady rain','Heavy rain'],mix:['Light mix of rain and snow','Mix of rain and snow','Heavy mix of rain and snow'],break:['Mostly dry, a lull']}[p.ty][p.ty==='break'?0:p.lv],T1=p.T.filter(x=>x!=null),a=Math.min(...T1),b=Math.max(...T1),am=amt1({p:p.p,w:p.w,wet:1});return`<li><b>${esc(ft('h',p.a))} to ${esc(ft('h',p.b))}</b><span>${nm}</span><small>${[p.ty==='break'?'':am,T1.length?(T(a)===T(b)?T(a):T(a)+' to '+T(b)):''].filter(Boolean).join(', ')}</small></li>`}).join('');
  const B=[];if(lo&&hi&&lo!==hi){B.push(['Snowiest or wettest model',`${hi.m.k} has ${f(cv(hi))} ${u}, the most of any model.`]);B.push(['Lowest model',`${lo.m.k} has only ${f(cv(lo))} ${u}.`])}
  B.push(['What could change it',split?'The rain and snow line. Some models keep this mostly snow and others mostly rain, so a small shift in track or a couple of degrees changes everything.':far?'Almost everything. The storm track this far out often moves a hundred miles or more between runs.':icy(e)?'Temperature. Some of this may fall while it is below freezing, so ice is the thing to watch.':e.b-e.a>36*H?'Where the heaviest bands set up. A long storm gives small track errors time to add up.':'The storm track and where the heaviest band sets up.']);
@@ -958,9 +978,9 @@ function flakes(e){const c=$('sky'),w=c.clientWidth,h=c.clientHeight;if(!w)retur
  const dr=t=>{if(FL!==me)return;me.id=requestAnimationFrame(dr);if(document.hidden||document.body.dataset.v!=='storm'||t-last<33||scrollY>h)return;last=t;x.clearRect(0,0,w,h);ridge(x,w,h*.45,h*.55);x.fillStyle=x.strokeStyle=dark?(snow?'#dfeefa80':'#6fa8f070'):(snow?'#2f7db855':'#1f4e8c50');for(const p of P){if(snow){p.y+=p.s*1.3;p.x+=Math.sin(t/1400+p.o)*.35;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}else{p.y+=9*p.s+4;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-1.5,p.y+11);x.stroke()}if(p.y>h){p.y=-12;p.x=Math.random()*w}}};
  ridge(x,w,h*.45,h*.55);if(!calm.matches&&n)me.id=requestAnimationFrame(dr)}
 // ---------- views ----------
-const VIEWS=['storm','maps','track','hourly','mountains','ground','why'];
+const VIEWS=['storm','play','maps','track','hourly','mountains','ground','why'];
 function view(v,keepY){if(!VIEWS.includes(v))v='storm';document.body.dataset.v=v;for(const a of $('nav').children)a.setAttribute('aria-current',a.hash==='#'+v?'page':'false');if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);if(!keepY)scrollTo(0,0);if(S.done)draw();G.map?.invalidateSize();K.map?.invalidateSize();if(S.done)cmpSync()}
-$('nav').onclick=x=>{const a=x.target.closest('a');if(a){x.preventDefault();view(a.hash.slice(1))}};addEventListener('hashchange',()=>view(location.hash.slice(1)));
+$('nav').onclick=x=>{const a=x.target.closest('a');if(a){x.preventDefault();view(a.hash.slice(1))}};addEventListener('hashchange',()=>{if(!location.hash.includes('~'))view(location.hash.slice(1))});
 // ---------- controls ----------
 $('storms').onclick=x=>{const b=x.target.closest('button');if(b){S.ev=+b.dataset.i;S.want=S.events[S.ev].start;draw()}};
 $('cols').onclick=x=>{const b=x.target.closest('[data-k]');if(b){S.sel=b.dataset.k;draw()}};
@@ -982,7 +1002,7 @@ $('hits').onclick=x=>{const b=x.target.closest('button');if(b)choose(found[+b.da
 addEventListener('keydown',x=>{if(x.key==='Escape')$('hits').hidden=$('gl').hidden=true});$('f').addEventListener('focusout',x=>{if(x.relatedTarget&&!$('f').contains(x.relatedTarget))$('hits').hidden=true});$('gl').querySelector('button').onclick=()=>$('gl').hidden=true;document.addEventListener('click',x=>{if(!$('f').contains(x.target))$('hits').hidden=true});
 $('loc').onclick=()=>{$('loc').textContent='Finding you';const no=()=>{$('loc').textContent='Location blocked, type a town';setTimeout(()=>$('loc').textContent='Use my location',4000)};if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(p=>{$('loc').textContent='Use my location';setPlace({name:'My location',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)})},no,{timeout:10000})};
 const showG=x=>{const a=x.target.closest?.('abbr');if(a){$('gl').hidden=false;$('gl').firstChild.textContent=`${a.textContent}: ${a.title}`}};$('nws').addEventListener('click',showG);$('nws').addEventListener('focusin',showG);
-view(location.hash.slice(1),1);
+const HASH0=location.hash;view(HASH0.slice(1).split('~')[0],1);
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;later()}});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',later);
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<2?'just now':m<60?`${m} min ago`:m<150?`${Math.round(m/60)||1} hour${Math.round(m/60)>1?'s':''} ago`:`${Math.round(m/60)} hours ago`};
@@ -1290,6 +1310,7 @@ mod({ids:['scene'],lazy:true,storm:true,draw,reset(){play(false);R=null;sig='';s
 }
 
 // ---------- game ----------
+const GAME={hook:{}};
 {
 // Your own call against the models. One list in localStorage; amounts are inches (snow depth, or water for rain), times are unix seconds.
 // g your call (null = only peeked), pk peeked, m model calls, app ours, nws, a/b window, s/e first and last hour, fz started, nb neighboring storms, r grade, nd no reports
@@ -1339,18 +1360,18 @@ const zoom=(c,k,more=[])=>topOf(Math.max(...marks(c).map(m=>m[1]),...more)*big(k
 let D=null,Q=null; // D: call being made {k,v,touched,edit,a,b}   Q: what is on screen now
 function now(e,L){
  $('gameNow').hidden=!e;if(!e){Q=null;return null}
- const n=L.filter(x=>here(x)&&NOW()<=x.b&&evOf(x)===e).sort((x,y)=>y.t-x.t)[0],on=n?!!n.fz:began(e),k=n?.g!=null&&!(D?.edit)?n.kind:e.kind;
+ const n=L.filter(x=>here(x)&&NOW()<=x.b&&evOf(x)===e).sort((x,y)=>y.t-x.t)[0],on=n?!!n.fz:began(e),k0=GAME.hook.kind?.(e)||e.kind,k=n?.g!=null&&!(D?.edit)?n.kind:k0;
  if(D&&(D.k!==k||ov(D,e)<=0))D=null;if(on)D=null;
  const st=on?(n?'on':'late'):n?.g!=null&&!D?.edit?'locked':'guess',seen=st!=='guess'||!!n?.pk||n?.g!=null;
  if(st==='guess'){D??={k,v:0,touched:false};D.a=e.a;D.b=e.b}
  Q={e,n,k,st,seen};live();
- const span=`${ft('h',(n&&on?n.s:e.start)-H)}`,share='<button class="btn alt" data-g="share">Save a share image</button>';let h='';
- if(st==='guess')h=`<h3>${k==='snow'?'How much snow?':'How much rain?'}</h3><p>Drag the marker to the total you expect${k==='snow'?'':', in '+(S.metric?'millimeters':'inches')+' of water'}. This storm starts around ${esc(span)}. ${n?.g!=null?'You have now seen the models, so a changed call is marked as peeked.':n?.pk?'You peeked, so this call will be marked as peeked.':'For a real guess, no scrolling back up to the chart.'}</p>
+ const span=`${ft('h',(n&&on?n.s:e.start)-H)}`,share='<button class="btn" data-g="dare">Challenge a friend</button><button class="btn alt" data-g="share">Save a share image</button>';let h='';
+ if(st==='guess')h=`<h3>${k==='snow'?'How much snow?':'How much rain?'}</h3><p>Drag the marker to the total you expect${k==='snow'?'':', in '+(S.metric?'millimeters':'inches')+' of water'}. This storm starts around ${esc(span)}. ${n?.g!=null?'You have now seen the models, so a changed call is marked as peeked.':n?.pk?'You peeked, so this call will be marked as peeked.':'For a real guess, stay off the Storm tab until you lock in.'}</p>
 <div class="game-row"><button class="btn alt sq" data-g="down" aria-label="Lower">&minus;</button><button class="btn alt sq" data-g="up" aria-label="Higher">+</button><button class="btn" data-g="lock" ${D.touched?'':'disabled'}>Lock it in</button></div>${n?.g!=null?'<button class="lnk" data-g="keep">Keep my old call</button>':n?.pk?'':'<button class="lnk" data-g="peek">Peek at the models first</button>'}`;
  else if(st==='late')h=`<h3>Already under way</h3><p>This storm started before you made a call, so it is not graded. You can call the next one any time before it begins.</p>`;
  else{const V=Object.values(n.m),up=V.filter(v=>v<n.g-.049).length,dn=V.filter(v=>v>n.g+.049).length;
   h=`<h3 tabindex="-1" id="gameH">${st==='on'?'Storm under way':'Locked: '+esc(amt(n.g,k))}</h3><p>${st==='on'?`Your call is frozen at ${esc(amt(n.g,k))}. It should wrap up around ${esc(ft('h',n.e))}. Volunteers measure around 7 AM, and grading happens by itself after that.`:`You can change it until the storm starts, around ${esc(span)}.`}</p><p>You are above ${up} and below ${dn} of ${V.length} models. The marks show what each one said when you locked in, ${esc(ft('h',n.t))}.${n.pk?' Marked as peeked.':''}</p>
-<div class="game-row">${st==='on'?'':'<button class="btn" data-g="edit">Change my call</button>'}${share}</div>`}
+<div class="game-row">${st==='on'?'':''}${share}${st==='on'?'':'<button class="btn alt" data-g="edit">Change my call</button>'}</div>`}
  put1('gameSide',h);return seen}
 function live(){if(!Q)return;const {e,n,k,st,seen}=Q,ed=st==='guess',c=n?.g!=null?n:seen?snap(e,k):null,mx=ed?full(e,k):zoom(c,k,n?.g!=null?[n.g]:[]),g=ed?D.v:n?.g??null;
  put($('gamePic'),stake({k,max:mx,g,live:ed,touched:ed?D.touched:true,hide:!seen,marks:c?marks(c):[]}));
@@ -1362,15 +1383,15 @@ $('gameIn').oninput=x=>set(+x.target.value);
 const fresh=(e,k)=>({id:Date.now(),p:{name:S.place.name,lat:S.place.lat,lon:S.place.lon,tz:S.place.tz},kind:k,g:null,t:NOW(),m:{},a:e.a,b:e.b,s:e.start,e:e.stop,nb:[]});
 $('gameSide').onclick=x=>{const b=x.target.closest('[data-g]')?.dataset.g;if(!b||!Q)return;const {e,k}=Q;let foc='';
  if(b==='up'||b==='down')return set(dv(D.v,k)+(b==='up'?1:-1)*stepOf(k));
- if(b==='share')return share(Q.n);
- if(b==='edit'){D={k:e.kind,v:Q.n.kind===e.kind?Q.n.g:0,touched:Q.n.kind===e.kind,edit:1,a:e.a,b:e.b};foc='lock'}
+ if(b==='share')return share(Q.n);if(b==='dare')return GAME.hook.dare?.(Q.n);
+ if(b==='edit'){const k1=GAME.hook.kind?.(e)||e.kind;D={k:k1,v:Q.n.kind===k1?Q.n.g:0,touched:Q.n.kind===k1,edit:1,a:e.a,b:e.b};foc='lock'}
  if(b==='keep'){D=null;foc='edit'}
  if(b==='peek'||b==='lock'){
   // the storm may have begun while the page sat open
   if(began(e)){draw();return}
   const L=sync();let n=L.find(q=>q.id===Q.n?.id);if(!n)L.push(n=fresh(e,k));
   if(b==='peek'){n.pk=1;foc='up'}else{const v=r2(D.v);if(n.g==null||n.g!==v||n.kind!==k){if(n.g!=null)n.pk=1;Object.assign(n,{g:v,kind:k,t:NOW()},snap(e,k))}D=null;foc='edit'}save(L)}
- draw1(S.events[S.ev]);$('gameSide').querySelector(`[data-g=${foc}]`)?.focus({preventScroll:true})};
+ draw1(S.events[S.ev]);if(b==='lock')GAME.hook.locked?.();$('gameSide').querySelector(`[data-g=${foc}]`)?.focus({preventScroll:true})};
 // ---------- grading ----------
 // Which report dates cover the storm. A volunteer's date ends at 7 AM that day, an airport's at midnight. Days that belong more to a neighboring storm, or that only catch the last few padded hours of the window, are left out.
 function daysOf(n,air){const f=t=>dayStr(t-1+(air?0:17*H),n.p.tz),c={};for(let t=n.a;t<=n.b;t+=H){const d=c[f(t)]??=[0,0,0];d[0]++;if(t>=n.s&&t<=n.e+H)d[2]=1}for(const [a,b] of n.nb||[])for(let t=a;t<=b;t+=H){const d=c[f(t)];if(d)d[1]++}const K=Object.keys(c),ok=K.filter(d=>c[d][0]>=c[d][1]&&(c[d][2]||c[d][0]>3));return ok.length?ok:K}
@@ -1398,7 +1419,7 @@ function log(L,e){
   else if(o){tail='not graded yet';body=`<p>Reports are checked when you open that town.</p><button class="btn alt" data-p="${n.id}">Open ${esc(town(n))}</button>`}
   else if(n.nd){tail='no reports nearby';body=`<p>Nobody within 30 miles filed a complete report for this storm, so there is no grade.${n.fin?'':' It will keep checking for a few more days.'}</p>`}
   else{tail='waiting for reports';body=`<p>${n.er?'The observer reports are not answering. It will try again by itself.':`The storm is over${T0<=n.b?" or nearly over":""}. Volunteers report around 7 AM, so the first grade could come ${T0<due(n)?'around '+esc(ft('h',due(n))):'any time now'}. It can take up to a day and a half.`}</p>`}
-  return`<details data-n="${n.id}" ${(first?i===0:open.has(String(n.id)))?'open':''}><summary><b>${md(n.s-H)}, ${esc(town(n))}</b>You said ${amt(n.g,k)}, ${tail}</summary>${body}</details>`}).join('');
+  return`<details data-n="${n.id}" ${open.has(String(n.id))?'open':''}><summary><b>${md(n.s-H)}, ${esc(town(n))}</b>You said ${amt(n.g,k)}, ${tail}</summary>${body}</details>`}).join('');
  if($('gameHist')._s!==html.replace(/ open>/g,' >')){$('gameHist')._s=html.replace(/ open>/g,' >');put1('gameHist',html)}}
 $('gameHist').onclick=x=>{const b=x.target.closest('[data-p]'),n=b&&all().find(q=>q.id==b.dataset.p);if(n)setPlace({...n.p})};
 // ---------- snow day odds: a rule of thumb, not a model ----------
@@ -1427,10 +1448,110 @@ async function share(n){const c=document.createElement('canvas');c.width=1080;c.
  tx(`Beat the models. Locked ${F.md.format(n.t*1000)}, ${F.t.format(n.t*1000)}.`,'500 25px '+bf,60,1246,mu);tx('Snow Models. A personal guess, not an official forecast.','500 25px '+bf,60,1288,mu);
  saveCanvas(c,`my-call-${slug(town(n))}.png`)}
 // ---------- hook up ----------
-function draw1(e){const L=sync(),seen=now(e,L);log(L,e);school(e,seen);grade(L)}
+function draw1(e){const L=sync(),seen=now(e,L);log(L,e);school(e,seen);grade(L);GAME.hook.draw?.(e)}
+Object.assign(GAME,{all,save,edit,score,miss,marks,amt,num,unit,ord,town,began,evOf,ov,due,q:()=>Q,redraw:()=>draw1(S.events[S.ev])});
 // with no storm ahead the core hides this section, but a finished storm still needs its grade
 mod({draw(e){if(!e&&all().some(n=>n.g!=null))$('game').hidden=false}});
-mod({ids:['game'],lazy:true,storm:true,draw:draw1,reset(){D=Q=null;$('gameHist')._s=''},tick(){if(SEEN.game&&S.done)draw1(S.events[S.ev])}});
+mod({ids:['game'],lazy:true,storm:true,margin:'3000px',draw:draw1,reset(){D=Q=null;$('gameHist')._s=''},tick(){if(SEEN.game&&S.done)draw1(S.events[S.ev])}});
+}
+
+// ---------- crew ----------
+{ // friends, ranks and badges. No server: a challenge link carries everyone's locked calls, and each browser grades them itself.
+const {num,amt,ord,town,miss,marks}=GAME,R0_=[['Flurry Watcher',0],['Shoveler',150],['Plow Driver',450],['Storm Chaser',900],['Lead Forecaster',1600],['Snow Oracle',2600],['Legend of the Valley',4000]];
+let me=store('me');if(!me?.id){me={id:Math.random().toString(36).slice(2,10),name:''};store('me',me)}
+const crew=()=>store('crew')||[],clean=s=>String(s??'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').trim().slice(0,16);
+const near=(a,b)=>km({la:a.lat,lo:a.lon},{la:b.lat,lo:b.lon})<13,sameStorm=(c,n)=>near(c.p,n.p)&&(Math.min(c.b,n.b)-Math.max(c.a,n.a)>0||Math.abs(c.s-n.s)<=18*H);
+const mates=n=>crew().filter(c=>c.k===n.kind&&sameStorm(c,n)),late=(c,n)=>c.t>Math.min(c.s,n.s)-H+1800;
+// ---------- links ----------
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const link=n=>{const p=n.p,C=mates(n).filter(c=>!late(c,n)).slice(-29).map(c=>[c.i,c.n,c.v,Math.round(c.t)]);return`${location.origin==='null'?location.href.split('#')[0].split('?')[0]:location.origin+location.pathname}?lat=${p.lat}&lon=${p.lon}&n=${encodeURIComponent(p.name)}#play~${enc([1,[p.name,p.lat,p.lon,p.tz],n.kind,n.a,n.b,n.s,n.e,[[me.id,me.name,n.g,Math.round(n.t)],...C]])}`};
+let got=null; // the challenge this page was opened with
+function take(h){let o;try{o=dec(h.split('~')[1])}catch{return'That challenge link is damaged. Ask for a fresh one.'}
+ try{const[v,p,k,a,b,s,e,c]=o,num1=x=>typeof x==='number'&&isFinite(x);if(v!==1||!['snow','rain'].includes(k)||![p[1],p[2],a,b,s,e].every(num1)||Math.abs(p[1])>85||Math.abs(p[2])>180||b<a||b-a>9*86400||!Array.isArray(c))throw 0;new Intl.DateTimeFormat('en',{timeZone:p[3]});
+  const P={name:String(p[0]).slice(0,60),lat:p[1],lon:p[2],tz:p[3]},N=c.slice(0,30).filter(x=>Array.isArray(x)&&/^[a-z0-9]{4,12}$/.test(x[0])&&x[0]!==me.id&&num1(x[2])&&x[2]>=0&&x[2]<=200&&num1(x[3])&&x[3]<Date.now()/1000+600).map(x=>({i:x[0],n:clean(x[1])||'A friend',v:x[2],t:x[3],k,p:P,a,b,s,e}));
+  let L=crew();for(const x of N){const w=L.findIndex(y=>y.i===x.i&&y.k===k&&sameStorm(y,x));if(w<0)L.push(x);else if(x.t>L[w].t)L[w]=x}store('crew',L.sort((x,y)=>x.s-y.s).slice(-300));got={P,k,s,a,b,names:N.map(x=>x.n),pick:1};return''}catch{return'That challenge link is damaged. Ask for a fresh one.'}}
+let bad='';if(HASH0.includes('~')){bad=take(HASH0);if(got)S.place=got.P;history.replaceState(null,'',location.pathname+location.search+'#play');view('play',1)}
+addEventListener('hashchange',()=>{if(!location.hash.includes('~'))return;bad=take(location.hash);history.replaceState(null,'',location.pathname+location.search+'#play');view('play');if(got&&!same(got.P,S.place))setPlace({...got.P});else draw()});
+const names=a=>{a=[...new Set(a)];return a.length<2?a[0]||'A friend':a.length>4?`${a.slice(0,3).join(', ')} and ${a.length-3} others`:a.slice(0,-1).join(', ')+' and '+a.at(-1)};
+GAME.hook.kind=e=>{const c=crew().filter(c=>sameStorm(c,{p:S.place,a:e.a,b:e.b,s:e.start})).sort((x,y)=>x.t-y.t)[0];return c?.k};
+// ---------- points ----------
+const scoreOf=(n,v)=>Math.round(100*Math.max(0,1-miss(n,v)/Math.max(n.kind==='snow'?3:.5,.75*n.r.v))),near1=(n,v)=>miss(n,v)<=(n.kind==='snow'?.5:.05)+1e-6;
+function pts(n){const V=Object.values(n.m),m=miss(n,n.g),sc=scoreOf(n,n.g),beat=V.filter(v=>miss(n,v)>m).length,X=[['Accuracy',sc],['For playing',10]];if(beat)X.push([`Beat ${beat} model${beat>1?'s':''}`,beat*5]);if(near1(n,n.g))X.push(['Bullseye',50]);const h=Math.max(0,(n.s-H-n.t)/H),ea=Math.min(25,Math.floor(h/12)*5);if(ea)X.push(['Early call',ea]);if(Math.abs(n.g-n.app)>=(n.kind==='snow'?3:.5)&&m<miss(n,n.app))X.push(['Bold and right',25]);return{sc,beat,X,xp:X.reduce((a,x)=>a+x[1],0),h}}
+const med=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[a.length>>1]:null},done=L=>L.filter(n=>n.r&&n.g!=null).sort((a,b)=>a.s-b.s);
+const rankOf=x=>{let i=0;R0_.forEach((r,k)=>{if(x>=r[1])i=k});return i};
+const field=n=>[{k:'me',nm:me.name?me.name+' (you)':'You',v:n.g,y:1,h:1},...mates(n).filter(c=>!late(c,n)).map(c=>({k:c.i,nm:c.n,v:c.v,h:1})),...marks(n).map(m=>({k:'m:'+m[0],nm:m[0]==='Our call'?'Our forecast':m[0],v:m[1]}))].map(x=>({...x,sc:scoreOf(n,x.v),ms:miss(n,x.v)})).sort((a,b)=>a.ms-b.ms||(b.y||0)-(a.y||0)||(b.h||0)-(a.h||0));
+const eu=n=>n.m.Euro!=null&&miss(n,n.g)<miss(n,n.m.Euro),pk=(a,f)=>a.some(f);
+const run=(a,f,k)=>{let c=0;for(const n of a){c=f(n)?c+1:0;if(c>=k)return true}return false};
+const B=[
+ ['first','On the board','Lock in your first call','M12 5v14M5 12h14',(G,L)=>L.some(n=>n.g!=null)],
+ ['bull','Bullseye','Land within half an inch','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 11.500v1',G=>pk(G,n=>near1(n,n.g))],
+ ['euro','Euro killer','Beat the Euro','M7 8h10M7 12h7M7 16h10M7 8v8',G=>pk(G,eu)],
+ ['ours','Fire the app','Beat our own forecast','M8 16l8-8M9 8h7v7',G=>pk(G,n=>miss(n,n.g)<miss(n,n.app))],
+ ['all','Clean sweep','Beat every single model','M7 16V9l3 3 2-5 2 5 3-3v7z',G=>pk(G,n=>Object.values(n.m).length>=4&&Object.values(n.m).every(v=>miss(n,v)>miss(n,n.g)))],
+ ['bust','Called the bust','Go low when the models go high, and win','M7 8l5 5 2-2 3 5M17 12v4h-4',G=>pk(G,n=>{const m=med(Object.values(n.m)),q=n.kind==='snow'?3:.4;return m>=q&&n.g<=m-q*.7&&n.r.v<=m*.6&&miss(n,n.g)<miss(n,m)})],
+ ['boom','Called the boom','Go high before anyone believes it','M7 16l5-5 2 2 3-5M17 12V8h-4',G=>pk(G,n=>{const m=med(Object.values(n.m)),q=n.kind==='snow'?3:.4;return m!=null&&n.g>=m+q*.7&&n.r.v>=m+q&&miss(n,n.g)<miss(n,m)})],
+ ['ice','Ice in the veins','Score 75 with a call locked 3 days early','M12 6v12M7 9l10 6M17 9L7 15',G=>pk(G,n=>pts(n).h>=72&&pts(n).sc>=75)],
+ ['hat','Hat trick','Beat the Euro three storms in a row','M8 16V8h8v8M6 16h12',G=>run(G,eu,3)],
+ ['big','Foot stomper','Make a call on a storm that drops a foot','M9 6v8l-2 3h9a2 2 0 0 0 0-3l-3-1V6z',G=>pk(G,n=>n.kind==='snow'&&n.r.v>=12)],
+ ['crew','Snowed in together','Get graded against a friend','M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M15 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.500 16c0-4 7-4 7 0M12 14c1-2 6-2 6.500 2',G=>pk(G,n=>field(n).filter(f=>f.h).length>1)],
+ ['champ','King of the hill','Win a storm against two or more friends','M7 17l5-10 5 10zM12 7V5',G=>pk(G,n=>{const F=field(n).filter(f=>f.h);return F.length>2&&F[0].y&&F[1].ms>F[0].ms})]];
+const earned=(G,L)=>new Set(B.filter(b=>b[4](G,L)).map(b=>b[0]));
+// ---------- results ----------
+let shown=null;
+function results(G,L){const el=$('crewres'),n=G.filter(n=>!n.sv).at(-1);const lk=$('nav').querySelector('[href="#play"]');lk.classList.toggle('dot',!!n);lk.setAttribute('aria-label',n?'Play, new results':'Play');
+ if(!n){if(!shown){el.hidden=true}else if(!G.some(x=>x.id===shown.id&&!x.sv)){el.hidden=true;shown=null}return}
+ if(document.body.dataset.v!=='play'&&shown?.id!==n.id)return;
+ const key=n.r.v+'|'+field(n).length;if(shown?.id===n.id&&shown.key===key)return;const again=shown?.id===n.id;shown={id:n.id,key};
+ const F=field(n),P=pts(n),ix=F.findIndex(f=>f.y),mb=F.filter(f=>f.h),was=earned(G.filter(x=>x!==n&&x.s<=n.s),[]),nw=B.filter(b=>b[0]!=='first'&&!was.has(b[0])&&b[4](G.filter(x=>x.s<=n.s),L)),show=F.filter((f,i)=>i<6||f.h),mx=100,better=F.filter(f=>f.ms<F[ix].ms).length,tot=G.reduce((a,x)=>a+pts(x).xp,0),r0=rankOf(tot-P.xp),r1=rankOf(tot);
+ const hp=mb.length>1?mb.filter(f=>f.ms<F[ix].ms).length:null;
+ el.innerHTML=`<h3>Results are in: ${esc(F_(n))}</h3><div class="m" aria-hidden="true"></div><p class="lead">${esc(amt(n.r.v,n.kind))} measured. You said ${esc(amt(n.g,n.kind))}. ${better===0?'Nobody was closer.':`${ord(better+1)} of ${F.length} overall.`}${hp==null?'':hp===0?' Top of your crew.':` ${ord(hp+1)} of ${mb.length} in your crew.`}</p><ul class="crewbars">${show.map((f,i)=>`<li class="${f.y?'y':f.h?'h':''}" style="--d:${show.length-i}"><span>${F.filter(q=>q.ms<f.ms).length+1}</span><span>${esc(f.nm)}</span><i style="width:${f.sc}%"></i><span>${esc(amt(f.v,n.kind))}</span></li>`).join('')}</ul><p class="note">Bars show the accuracy score, out of 100.</p><ul class="crewxp" style="--n:${show.length}">${P.X.filter(x=>x[1]).map(x=>`<li><b>+${x[1]}</b>${esc(x[0])}</li>`).join('')}</ul>${nw.length?`<p class="lead"><b>New badge${nw.length>1?'s':''}:</b> ${nw.map(b=>esc(b[1])).join(', ')}.</p>`:''}${r1>r0?`<p class="lead"><b>Promoted:</b> you are now a ${R0_[r1][0]}.</p>`:''}<div class="crewrow"><button class="btn" data-c="ok">Done</button><button class="btn alt" data-c="brag">Save the result as an image</button></div>`;
+ el.hidden=false;const m=el.querySelector('.m'),still=matchMedia('(prefers-reduced-motion:reduce)').matches||again;m.textContent=amt(n.r.v,n.kind);el.classList.toggle('go',!still);
+ if(!still){const t0=performance.now(),f=t=>{if(!m.isConnected)return;const q=Math.min(1,(t-t0)/1600);m.textContent=amt(n.r.v*(1-(1-q)**3),n.kind);if(q<1)requestAnimationFrame(f);else{m.textContent=amt(n.r.v,n.kind);if(better===0||nw.length||r1>r0)burst(el)}};requestAnimationFrame(f)}}
+const F_=n=>`${F.md.format((n.s-H)*1000)}, ${town(n)}`;
+function burst(el){const c=document.createElement('canvas'),w=c.width=el.clientWidth,h=c.height=el.clientHeight,x=c.getContext('2d'),col=getComputedStyle(document.body).getPropertyValue('--hot').trim()||'#2F7DB8';el.append(c);const P=Array.from({length:90},()=>({x:w/2+(Math.random()-.5)*80,y:90,vx:(Math.random()-.5)*620,vy:-Math.random()*320-60,r:2+Math.random()*5}));let l=performance.now(),s=l;const f=t=>{const d=Math.min(.04,(t-l)/1e3);l=t;x.clearRect(0,0,w,h);x.fillStyle=col;x.globalAlpha=Math.max(0,1-(t-s)/3e3);for(const p of P){p.vy+=240*d;p.vx*=1-d*1.4;p.x+=p.vx*d;p.y+=Math.min(p.vy,130)*d;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}if(t-s<3e3&&c.isConnected)requestAnimationFrame(f);else c.remove()};requestAnimationFrame(f)}
+$('crewres').onclick=x=>{const b=x.target.closest('[data-c]')?.dataset.c;if(!b||!shown)return;const n=GAME.all().find(q=>q.id===shown.id);if(b==='brag'&&n)return brag(n);if(b==='ok'){GAME.edit(shown.id,q=>q.sv=1);shown=null;$('crewres').hidden=true;draw();$('crewx').querySelector('h2').scrollIntoView({block:'start'})}};
+async function brag(n){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),bc='"Barlow Condensed","Arial Narrow",Arial,sans-serif',bf='Barlow,Arial,sans-serif',tx=(s,f,X,y,col='#111111',al='left',w=960)=>{x.font=f;x.fillStyle=col;x.textAlign=al;x.fillText(s,X,y,w)};try{await Promise.all(['700 80px "Barlow Condensed"','500 30px Barlow','600 30px Barlow'].map(f=>document.fonts.load(f)))}catch{}
+ const A=field(n),S1=A.filter((f,i)=>i<6||f.h).slice(0,10),yi=A.findIndex(f=>f.y);if(!S1.includes(A[yi]))S1[S1.length-1]=A[yi];const bt=A.filter(f=>f.ms<A[yi].ms).length;x.fillStyle='#fff';x.fillRect(0,0,1080,1350);tx(F_(n),'600 38px '+bf,60,96,'#565D64');tx(`${amt(n.r.v,n.kind)} measured`,'700 130px '+bc,60,226);tx(bt?`I said ${amt(n.g,n.kind)}. ${ord(bt+1)} of ${A.length}, against ${A.filter(f=>!f.h).length} forecasts.`:`I said ${amt(n.g,n.kind)}. Nobody was closer.`,'600 42px '+bf,60,296,'#2F7DB8');
+ const h=Math.min(100,860/S1.length);S1.forEach((f,i)=>{const y=350+i*h;tx(String(A.filter(q=>q.ms<f.ms).length+1),'600 34px '+bf,60,y+h*.6,'#565D64');tx(f.y?me.name||'Me':f.nm,(f.y?'700':'600')+' 42px '+bc,120,y+h*.62,'#111111','left',230);x.fillStyle=f.y?'#111111':f.h?'#2F7DB8':'#C6D3DE';x.beginPath();x.roundRect(370,y+h*.16,Math.max(6,f.sc/100*480),h*.64,6);x.fill();tx(amt(f.v,n.kind),'700 42px '+bc,1020,y+h*.62,'#111111','right')});
+ x.fillStyle='#DADFE4';x.fillRect(60,1256,960,2);tx('Bars: accuracy score out of 100','500 27px '+bf,60,1304,'#565D64');tx('Snow Models','600 27px '+bf,1020,1304,'#111111','right');saveCanvas(c,`storm-result-${slug(town(n))}.png`)}
+// ---------- sharing a challenge ----------
+let asking=null,msg='';
+async function dare(n){if(!n||n.g==null)return;if(!me.name){asking=n.id;sig='';draw();$('crewx').scrollIntoView();$('crewname')?.focus();return}
+ const u=link(n),t=`I called ${F.L.format((n.s-H)*1000)}'s ${n.kind==='snow'?'snowstorm':'rainstorm'} in ${town(n)}. Lock in your number and see who gets closer.`;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t,url:u});msg='Sent. When they send a link back, open it to see their call.'}catch(x){if(x.name==='AbortError')return;msg=''}}
+ if(!msg||!navigator.share||!matchMedia('(pointer:coarse)').matches){try{await navigator.clipboard.writeText(t+' '+u);msg='Link copied. Paste it to your friends. When someone sends one back, open it to see their call.'}catch{msg='';prompt('Copy this link and send it to your friends:',u)}}
+ $('crewmsg').textContent=msg;$('crewx').scrollIntoView({block:'nearest'})}
+GAME.hook.dare=dare;
+$('crewx').onclick=x=>{const b=x.target.closest('[data-c]')?.dataset.c;if(b==='dare')dare(GAME.q()?.n);if(b==='name')saveName();if(b==='rename'){asking='name';sig='';draw();$('crewname')?.focus()}if(b==='call'){$('game').scrollIntoView()}};
+$('crewx').addEventListener('keydown',x=>{if(x.key==='Enter'&&x.target.id==='crewname'){x.preventDefault();saveName()}});
+function saveName(){const v=clean($('crewname').value);if(!v){$('crewmsg').textContent='Type a name or a nickname first.';return}me.name=v;store('me',me);const a=asking;asking=null;sig='';draw();if(a&&a!=='name')dare(GAME.all().find(n=>n.id===a))}
+GAME.hook.locked=()=>{sig='';draw()};
+// ---------- draw ----------
+let sig='';
+function draw_(e){
+ const L=GAME.all(),G=done(L),t=Date.now()/1000;
+ if(L.some(n=>n.g!=null&&!n.r&&!n.fin&&t>GAME.due(n)&&same(n.p,S.place))&&!SEEN.game){SEEN.game=true;setTimeout(()=>GAME.redraw(),50)}
+ if(got?.pick&&S.done&&S.events.length){let bi=-1,bd=30*H;S.events.forEach((q,i)=>{const d=Math.abs(q.start-got.s);if(d<bd&&sameStorm(got_(),{p:S.place,a:q.a,b:q.b,s:q.start})){bd=d;bi=i}});if(!S.pending||bi>=0){if(!S.pending)got.pick=0;got.on=bi>=0;if(bi>=0&&S.ev!==bi){S.ev=bi;S.want=S.events[bi].start;setTimeout(draw,0);return}}}
+ results(G,L);if(document.body.dataset.v!=='play')return;
+ const q=GAME.q(),n=q&&q.e===e?q.n:null,ref=n?.g!=null?n:e?{p:S.place,kind:GAME.hook.kind(e)||e.kind,a:e.a,b:e.b,s:e.start}:null,C=ref?mates(ref).sort((a,b)=>a.t-b.t):[],open_=n?.g!=null||(e&&GAME.began(e));
+ const k=JSON.stringify([L.map(n=>[n.id,n.g,n.r?.v,n.sv,n.t]),crew().length,C.map(c=>[c.i,c.v,c.n]),n?.id,!!open_,e?.start,asking,me.name,S.metric,bad,got?.on,S.pending>0]);if(k===sig)return;sig=k;
+ const inn=$('crewin'),chal=got&&(n?.g==null)&&got.names.length;inn.hidden=!(bad||chal);{const w=chal&&names(got.names);inn.textContent=bad?bad:!chal?'':!(got.on||S.pending)?`${w} challenged you on a storm the forecast no longer shows. It may be over, or the models dropped it.`:e&&got.on&&GAME.began(e)?`${w} challenged you, but this storm has already started. Catch the next one.`:`${w} challenged you on ${F.L.format((got.s-H)*1000)}'s ${got.k==='snow'?'snowstorm':'rainstorm'} in ${got.P.name.split(',')[0]}. Lock in your number to see ${new Set(got.names).size>1?'theirs':'the other call'}.`}
+ const xp=G.reduce((a,n)=>a+pts(n).xp,0),i=rankOf(xp),nx=R0_[i+1],pend=L.filter(n=>n.g!=null&&!n.r&&!n.nd).length;let st=0;for(const g of G.slice().reverse()){if(eu(g))st++;else break}
+ put($('crewlv'),`<div><p class="note">Rank ${i+1} of ${R0_.length}</p><div class="r">${R0_[i][0]}</div></div><div class="p"><p><b>${xp} points</b>${nx?`, ${nx[1]-xp} to ${nx[0]}`:'. There is nobody left to pass.'}</p><div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${nx?Math.round((xp-R0_[i][1])/(nx[1]-R0_[i][1])*100):100}" aria-label="Progress to the next rank"><i style="width:${nx?(xp-R0_[i][1])/(nx[1]-R0_[i][1])*100:100}%"></i></div><p class="note" style="margin-top:8px">${G.length?`${G.length} storm${G.length>1?'s':''} graded.${st>1?` Beating the Euro ${st} in a row.`:''}`:'Points arrive after your first storm is measured.'}${pend?` ${pend} call${pend>1?'s':''} waiting on the snow.`:''}</p></div>`);
+ // crew for this storm
+ const rows=[...(n?.g!=null?[{n:me.name?me.name+' (you)':'You',v:n.g,t:n.t,y:1}]:[]),...C];
+ put($('crewlist'),!e?'<li>No storm in sight right now. Your crew gets back together when the next one shows up.</li>':rows.length?rows.map(c=>`<li><span><b>${esc(c.n)}</b><small>Locked in ${esc(ft('h',c.t))}${!c.y&&late(c,ref)?', after it started, so it does not count':''}</small></span>${open_?`<b>${esc(amt(c.v,ref.kind))}</b>`:'<b class="q">Hidden until<br>you lock in</b>'}</li>`).join(''):'<li>Nobody has called this one yet.</li>');
+ put($('crewact'),asking?`<div class="crewrow"><label for="crewname">What should friends call you?</label><input id="crewname" maxlength="16" autocomplete="nickname" value="${esc(me.name)}"><button class="btn" data-c="name">${asking==='name'?'Save':'Save and share'}</button></div>`:!e?'':n?.g!=null?`<div class="crewrow"><button class="btn" data-c="dare">${C.length?'Send everyone the latest':'Challenge a friend'}</button>${me.name?`<button class="lnk" data-c="rename">Playing as ${esc(me.name)}</button>`:''}</div><p class="note">The link opens this storm with your number hidden until they lock their own. It carries every call you have so far, so a group chat works: the newest link always has everyone.</p>`:GAME.began(e)?'':`<div class="crewrow"><button class="btn" data-c="call">Make your call first</button></div>`);
+ // season table
+ const y0=(d=>{const[y,m]=dayStr(d).split('-').map(Number);return m<7?y-1:y}),se=G.filter(n=>y0(n.s)===y0(t)),T1=new Map;for(const n of se){const A=field(n),b=A[0].ms;for(const f of A){const o=T1.get(f.k)||{nm:f.nm,h:f.h,y:f.y,n:0,sc:0,w:0};o.nm=f.nm;o.n++;o.sc+=f.sc;if(f.ms===b)o.w++;T1.set(f.k,o)}}
+ const A=[...T1.values()].sort((a,b)=>b.sc-a.sc||b.w-a.w||(b.y||0)-(a.y||0));
+ put($('crewst'),A.length?`<div class="scroll"><table id="crewtab"><thead><tr><th></th><th>Forecaster</th><th>Storms</th><th>Closest</th><th>Points</th></tr></thead><tbody>${A.map(r=>`<tr class="${r.y?'y':''}"><td>${A.filter(x=>x.sc>r.sc).length+1}</td><th scope="row">${esc(r.nm)}${r.h&&!r.y?' <small>friend</small>':''}</th><td>${r.n}</td><td>${r.w}</td><td>${r.sc}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">Adds up accuracy scores from the storms you played this winter. Friends count in the storms you both called.</p>`:'<p class="note">The table opens after your first storm is graded. You, your friends and every model start at zero.</p>');
+ const E1=earned(G,L);$('crewbn').textContent=`${E1.size} of ${B.length} earned.`;put($('crewbg'),B.map(b=>`<li class="${E1.has(b[0])?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="r" cx="12" cy="12" r="11"/><path d="${b[3]}"/></svg><b>${b[1]}</b><span>${b[2]}${E1.has(b[0])?'. Earned':''}</span></li>`).join(''))}
+const got_=()=>({p:got.P,a:got.a,b:got.b,s:got.s});
+$('game').after($('crewx'),$('crewb'));
+GAME.hook.draw=draw_;
+mod({ids:['crewme','crewx','crewb'],reset(){sig='';shown=null;if(got&&!same(got.P,S.place))got=null},draw:draw_});
+const go=document.createElement('button');go.id='crewgo';go.className='btn alt';go.textContent='Make your own call';go.onclick=()=>view('play');go.hidden=true;$('briefgo').after(go);mod({ids:[],reset(){go.hidden=true},draw(e){go.hidden=!e}});
 }
 
 // ---------- air ----------
