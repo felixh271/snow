@@ -1,0 +1,22 @@
+name: Shared forecasts for the game
+on:
+  schedule: [{cron: '23 * * * *'}]
+  workflow_dispatch:
+  push: {branches: [arenas], paths: ['game/**','.github/workflows/game.yml']}
+permissions: {contents: write}
+concurrency: {group: game, cancel-in-progress: false}
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q omfiles==1.2.0 numpy requests
+      - run: git fetch -q --depth 1 origin game-data && mkdir -p prev && git archive FETCH_HEAD | tar x -C prev || echo "First run"
+      - run: python game/forecast.py prev
+      # one commit, replaced every time, so the repository never grows
+      - run: |
+          cd out && git init -q -b game-data && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Shared forecasts" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" game-data
