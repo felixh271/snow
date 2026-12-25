@@ -1,6 +1,6 @@
 name: Shared forecasts for the game
 on:
-  schedule: [{cron: '23 * * * *'}]
+  schedule: [{cron: '11,41 * * * *'}]
   workflow_dispatch:
   push: {branches: [main], paths: ['game/**','.github/workflows/game.yml']}
 permissions: {contents: write}
