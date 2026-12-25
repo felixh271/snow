@@ -22,7 +22,7 @@ for n,s,pop,la,lo,f in sorted(C,key=lambda c:-c[2]):
     if f=='PPLX' or s in('AK','HI') or not far(la,lo,28 if lo>-100 else 38): continue
     i=info(la,lo)
     if not i or i[1]<4 or i[2] is None or i[2]<15: continue
-    A.append({'n':n,'st':s,'lat':round(la,4),'lon':round(lo,4),'el':round(i[0]),'obs':i[1],'yr':round(i[2]),'pop':pop})
+    A.append({'n':re.sub(r' \(.*\)','',n),'st':s,'lat':round(la,4),'lon':round(lo,4),'el':round(i[0]),'obs':i[1],'yr':round(i[2]),'pop':pop})
 nt_=len(A)
 for n,la,lo,base,top in K:
     i=info(la,lo,base,900)

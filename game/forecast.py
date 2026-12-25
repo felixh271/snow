@@ -67,10 +67,10 @@ def read(k):
     P=[];W=[];T=[];Q=[]
     for i,(z,s) in enumerate(zip(Z,S)):
         if z is None: continue
-        p=np.nan_to_num(z[0])
+        p=np.maximum(np.nan_to_num(z[0]),0)
         if est:
             q=Z[i-1][1] if i and Z[i-1] else z[1];w=p*ramp((q+z[1])/2);w[z[2]>.5]=0
-        else: w=np.nan_to_num(z[1]);w=np.where(w>p*1.3,p,w)
+        else: w=np.maximum(np.nan_to_num(z[1]),0);w=np.where(w>p*1.3,p,w)
         a=np.full(len(A),np.nan);b=a.copy();a[on]=p;b[on]=w;P.append(a);W.append(b);T.append(int(s[0]));Q.append(int(s[1]))
     f=lambda X:[None if np.isnan(c[0]) else [round(float(v)*100) for v in c] for c in np.array(X).T] # hundredths of a millimeter
     return k,{'k':k,'ref':ref,'ids':[a['id'] for a in A],'ts':T,'from':Q,'p':f(P),'w':f(W),'est':est},f'{len(T)} steps',got[0]
