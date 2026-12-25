@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q omfiles numpy fsspec
+      - run: pip install -q omfiles numpy fsspec s3fs
       - run: python game/probe.py
       - run: |
           cd out && git init -q -b arena-probe && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
