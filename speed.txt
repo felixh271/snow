@@ -1,0 +1,9 @@
+ncep_gfs013 none 24 files 36.9 s (35.20000076293945, (220, 520))
+ncep_gfs013 readahead 24 files 36.4 s (35.20000076293945, (220, 520))
+ukmo_global_deterministic_10km none 24 files 38.8 s (19.0, (290, 420))
+ukmo_global_deterministic_10km readahead 24 files 39.1 s (19.0, (290, 420))
+ncep_rrfs_conus none 24 files 296.2 s (26.700000762939453, (959, 1799))
+ncep_rrfs_conus readahead 24 files 295.0 s (26.700000762939453, (959, 1799))
+ecmwf_ifs025 none 24 files 26.1 s (15.899999618530273, (74, 240))
+ecmwf_ifs025 readahead 24 files 26.1 s (15.899999618530273, (74, 240))
+170222408 bytes in
