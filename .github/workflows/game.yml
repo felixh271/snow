@@ -2,7 +2,7 @@ name: Shared forecasts for the game
 on:
   schedule: [{cron: '23 * * * *'}]
   workflow_dispatch:
-  push: {branches: [arenas], paths: ['game/**','.github/workflows/game.yml']}
+  push: {branches: [main], paths: ['game/**','.github/workflows/game.yml']}
 permissions: {contents: write}
 concurrency: {group: game, cancel-in-progress: false}
 jobs:

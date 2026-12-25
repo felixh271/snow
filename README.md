@@ -11,6 +11,7 @@ A weather page that shows what each forecast model says, side by side, and expla
 - Since you last looked: what changed between visits
 - Watch it pile up: the storm in a front yard, hour by hour, for any model
 - Play tab: call the storm, get graded against local observers, earn ranks and badges
+- Who gets the snow: a national board of 425 arenas, prepared hourly by GitHub (see `game/`)
 - Challenge links: friends' calls travel inside the link, so there is no server and no account
 - Snow, sleet or rain: follow a flake through the real air above town
 - The steering wheel: jet stream map, GFS and Euro

@@ -178,6 +178,15 @@ abbr{text-decoration:underline dotted var(--hot) 2px;text-underline-offset:3px;c
 <div id="mbar"><button id="mplay">Play</button><input id="mslide" type="range" min="0" max="0" value="0" aria-label="Time on the map"><span id="mt"></span></div>
 <div id="mleg"></div><p id="mcap" style="font-weight:600"></p><p class="note">Tap the map for the number there. Each model map downloads roughly 5 to 15 MB. ICON and NBM have no map here.</p></div></section>
 <section id="cmpw" class="v-maps" hidden><div class="w"><h2>All the models, side by side</h2><p>Same storm, same colors, one map per model. Follows whichever map type you pick above.</p><div class="go"><button class="btn" id="cmpsave" hidden>Save as an image</button></div><p id="cmpmsg" role="status" style="margin-top:12px;font-weight:600"></p><div id="cmp"></div></div></section>
+<style>
+#arenaw .maph{height:min(62vh,520px)}#arenamap{height:min(62vh,520px);min-height:340px;border-radius:10px;overflow:hidden;background:var(--soft)}
+#arenakey{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0;font-size:14px}#arenakey span{display:inline-flex;align-items:center;gap:6px}#arenakey i{width:14px;height:14px;border-radius:50%;display:inline-block}
+#arenatab{max-width:720px}#arenatab th:nth-child(2),#arenatab td:nth-child(2){text-align:left}#arenasay{margin-top:16px}#arenapick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#arenah .r{font:700 clamp(34px,6vw,52px)/1 var(--cond);margin:0 0 8px}
+</style>
+<section id="arenaw" class="v-maps" hidden><div class="w"><h2>Who gets the snow?</h2><p>The latest shared forecast for every arena in the game, from ski towns to cities. Tap a dot.</p><div class="seg" id="arenad"></div><p id="arenasay" class="lead" role="status">Loading the snow board.</p><div id="arenamap"></div><div id="arenakey"></div><div class="scroll"><table id="arenatab"></table></div><p class="note" id="arenanote" style="margin-top:12px"></p></div></section>
+<section id="arenah" class="v-play" hidden><div class="w"><h2>Your home arena</h2><p>Where you'll play once town leaderboards open. Everyone here calls the same storms.</p><div id="arename"></div><div id="arenapick" class="seg" role="group" aria-label="Choose your arena"></div></div></section>
+
 <section id="track" class="v-track" hidden><div class="w"><h2>Storm track</h2><p id="tsay" class="lead"></p>
 <div id="tbox"><div id="tmap"></div><div id="tload" role="status">Finding the storm in each model</div></div><div id="tkey"></div><div id="tbar"><button id="tplay">Play</button><input id="tslide" type="range" min="0" max="0" value="0" aria-label="Time on the track map"><span id="tt"></span></div>
 <p class="note">Each line follows one model's low-pressure center, with a dot every 6 hours. Dashed lines are AI models. In a northern winter, the northwest side of a passing low is usually the snowy side and the southeast side is usually rainy.</p><ul id="tr" style="margin-top:22px"></ul><div class="scroll"><table id="ttab"></table></div></div></section>
@@ -1552,6 +1561,30 @@ $('game').after($('crewx'),$('crewb'));
 GAME.hook.draw=draw_;
 mod({ids:['crewme','crewx','crewb'],reset(){sig='';shown=null;if(got&&!same(got.P,S.place))got=null},draw:draw_});
 const go=document.createElement('button');go.id='crewgo';go.className='btn alt';go.textContent='Make your own call';go.onclick=()=>view('play');go.hidden=true;$('briefgo').after(go);mod({ids:[],reset(){go.hidden=true},draw(e){go.hidden=!e}});
+}
+
+// ---------- arena ----------
+{ // arenas: towns with enough snow observers to grade a storm. Their forecasts are prepared once on GitHub and shared by everyone.
+ const RAW='https://raw.githubusercontent.com/felixh271/snow/game-data/',COL=['#aebac6','#c6e2f7','#93c5ee','#5b9fe0','#2f78cb','#1b55a8','#a98be0','#5e2ea6','#24093f'],BR=[.5,1,2,4,6,10,15,24];
+ let A=null,B=null,at=0,busy=null,win='d3',map=null,dots=null,sig='',sm='',bad=false;const C=v=>COL[BR.filter(b=>v>=b).length],nm=a=>`${a.n}, ${a.st}`;
+ const pull=()=>busy??=Promise.all([A?0:get(RAW+'arenas.json'),get(RAW+'board.json',{cache:'no-store'})]).then(([a,b])=>{if(a)A=a;const m=new Map(b.towns.map(x=>[x.id,x]));B={...b,m};at=Date.now();bad=false;later()}).catch(()=>{bad=true;setTimeout(()=>{busy=null;later()},9e4);show()}).finally(()=>{if(!bad)busy=null});
+ const rank=()=>A.map(a=>{const mi=milesTo(a.lat,a.lon),dz=S.elev==null?0:Math.abs(a.el-S.elev*3.281);return{a,mi,c:mi+dz/60}}).sort((x,y)=>x.c-y.c);
+ function home(){if(!A){put($('arename'),`<p>${bad?'The arena list is not answering. Trying again in a minute.':'Finding your arena.'}</p>`);return}
+  const R=rank(),sv=store('arena'),near=R.filter(r=>r.mi<=60).slice(0,5),h=near.find(r=>r.a.id===sv)||near[0];if(!h){put($('arename'),'<p>No arena within 60 miles yet. A town needs at least four people who measure snow, and winters with 15 inches or more.</p>');put($('arenapick'),'');return}
+  const a=h.a;put($('arename'),`<p class="r">${esc(nm(a))}</p><p>${h.mi<3?'Right where you are':Math.round(h.mi/(S.metric?.6214:1))+(S.metric?' km':' mi')+' away'}, at ${hgt(a.el/3.281)}${a.ski?' at the base':''}. ${a.obs} people within 15 miles measured snow there lately, enough to grade a storm.${a.yr?` A normal winter brings about ${round(depth(a.yr))} ${uw()}${a.ski?' to nearby towns':''}.`:''}</p>`);
+  btns($('arenapick'),near.map(r=>[r.a.id,nm(r.a)]),a.id,v=>{store('arena',v);home()})}
+ function show(){btns($('arenad'),[['d3','Next 3 days'],['d7','Next 7 days']],win,v=>{win=v;sig='';show()});if(!B||!A){$('arenasay').textContent=bad?'The snow board is not answering. Trying again in a minute.':'Loading the snow board.';return}
+  const s=[B.at,win,S.metric,S.ratio,!!map].join();if(s===sig)return;sig=s;const k=S.ratio/10,V=A.map(a=>({a,q:B.m.get(a.id)?.[win]?.map(x=>x*k)})).filter(x=>x.q).sort((x,y)=>y.q[1]-x.q[1]),f=v=>nice(depth(v)),n=V.filter(x=>x.q[1]>=1).length,t=V[0],old=Date.now()/1000-B.at>6*H;
+  $('arenasay').textContent=!t||t.q[1]<1?'No arena has an inch in the forecast. Enjoy the quiet.':`${n} of ${V.length} arenas have ${S.metric?'2.5 cm':'an inch'} or more coming. ${nm(t.a)} leads with about ${f(t.q[1])} ${uw()}.`;
+  put($('arenatab'),'<thead><tr><th></th><th>Arena</th><th>Best guess</th><th>Likely range</th></tr></thead><tbody>'+V.slice(0,10).map((x,i)=>`<tr><td>${i+1}</td><td><button class="lnk" data-a="${x.a.id}">${esc(nm(x.a))}</button></td><td>${f(x.q[1])} ${lenU()}</td><td>${f(x.q[0])} to ${f(x.q[2])}</td></tr>`).join('')+'</tbody>');
+  put($('arenakey'),COL.map((c,i)=>`<span><i style="background:${c}"></i>${i===0?'Under '+f(BR[0]):i===COL.length-1?f(BR.at(-1))+'+':f(BR[i-1])+' to '+f(BR[i])}</span>`).join('')+`<span>${uw()}</span>`);
+  $('arenanote').textContent=`Our blend of up to 10 models at ${S.ratio}:1, updated ${ft('h',B.at)}. Refreshes by itself about every hour.${old?' This copy is older than usual.':''} The mountains use their base height, so summits usually get more. ICON and NBM are not in this one, so it can differ a little from the Storm tab.`;
+  if(map){dots?.remove();dots=L.layerGroup(V.slice().reverse().map(({a,q})=>L.circleMarker([a.lat,a.lon],{radius:q[1]>=1?8:5,weight:1.5,color:'#fff',fillColor:C(q[1]),fillOpacity:1,renderer:map.cv}).bindPopup(()=>{const d=document.createElement('div');d.innerHTML=`<b>${esc(nm(a))}</b><br>About ${f(q[1])} ${lenU()}, likely ${f(q[0])} to ${f(q[2])}<br><button class="lnk" data-a="${a.id}">Open the full forecast</button>`;d.onclick=pick;return d}))).addTo(map)}}
+ const pick=x=>{const a=A.find(a=>a.id===x.target.closest?.('[data-a]')?.dataset.a);if(a){setPlace({name:`${a.n}, ${a.st}`,lat:a.lat,lon:a.lon});view('storm')}};$('arenatab').onclick=pick;
+ async function mk(){if(map||mk.on)return;mk.on=1;try{await libs();map=L.map('arenamap',{scrollWheelZoom:false,zoomSnap:.5,attributionControl:true}).fitBounds([[33,-122],[48.5,-68]],{padding:[14,14]});map.cv=L.canvas({padding:.3,tolerance:8});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:12,attribution:'Esri, HERE, Garmin, OpenStreetMap'}).addTo(map);sig='';show()}catch{mk.on=0;setTimeout(later,6e4)}}
+ mod({ids:['arenaw'],lazy:true,draw(){if(!B&&!bad)pull();if(document.body.dataset.v==='maps'){mk();map?.invalidateSize()}show()},tick(){if(B&&Date.now()-at>20*60e3)pull()}});
+ mod({ids:['arenah'],draw(){if(document.body.dataset.v!=='play')return;if(!A&&!bad)pull();home()}});
+ $('crewme').after($('arenah'));
 }
 
 // ---------- air ----------
