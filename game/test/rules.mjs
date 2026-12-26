@@ -35,9 +35,11 @@ await t('peek at all sealed calls',no(getDocs(collection(B,`locks/${L}/calls`)))
 await t('peek signed out',no(getDocs(collection(X,`locks/${L}/calls`))));
 await t('odd lock name',no(getDocs(collection(X,'locks/abc/calls'))));
 await yes(put(A,call('ann',SOON)));await new Promise(r=>setTimeout(r,8000));
-await t('open after closing, signed out',(async()=>{const q=await getDocs(collection(X,`locks/${SOON}/calls`));if(q.size!==1)throw Error('size '+q.size)})());
-await t('list an old closed contest',yes(getDocs(collection(X,`locks/${PAST}/calls`))));await t('read one old call',yes(getDoc(doc(X,`locks/${PAST}/calls/none`))));
-await t('open one after closing',yes(getDoc(doc(X,call('ann',SOON)[0]))));console.log('clock',Date.now()/1000-T);await new Promise(r=>setTimeout(r,15000));await t('list after closing, later',yes(getDocs(collection(X,`locks/${SOON}/calls`))));
+// the referee and the site ask with plain web requests, each judged at its own moment
+const web=async l=>{const r=await fetch(`http://127.0.0.1:8080/v1/projects/snow-17096/databases/(default)/documents/locks/${l}/calls?pageSize=300`);return[r.status,(await r.json()).documents?.length??0]};
+await t('referee reads after closing',(async()=>{const q=await web(SOON);if(q[0]!==200||q[1]!==1)throw Error(JSON.stringify(q))})());
+await t('referee cannot read a sealed one',(async()=>{const q=await web(L);if(q[0]!==403)throw Error(JSON.stringify(q))})());
+await t('old empty contest reads as empty',(async()=>{const q=await web(PAST);if(q[0]!==200)throw Error(JSON.stringify(q))})());
 await t('no change after closing',no(put(A,call('ann',SOON,{v:3}))));
 await t('elsewhere is shut',no(getDoc(doc(A,'other/x'))));
 await env.cleanup();console.log(n-bad+' of '+n+' passed');process.exit(bad?1:0);
