@@ -3,7 +3,7 @@ import {initializeTestEnvironment as init,assertFails as no,assertSucceeds as ye
 import {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,serverTimestamp as now,Timestamp} from 'firebase/firestore';
 const env=await init({projectId:'snow-17096',firestore:{rules:fs.readFileSync('game/firestore.rules','utf8'),host:'127.0.0.1',port:8080}});
 const T=Math.floor(Date.now()/1000),L=String(T+86400),PAST=String(T-3600),SOON=String(T+6),A=env.authenticatedContext('ann').firestore(),B=env.authenticatedContext('bob').firestore(),X=env.unauthenticatedContext().firestore();
-let n=0,bad=0;const t=async(name,p)=>{n++;try{await p;console.log('ok  ',name)}catch(e){bad++;console.log('FAIL',name,String(e.message).slice(0,160))}};
+let n=0,bad=0;const t=async(name,p)=>{n++;try{await p;console.log('ok  ',name)}catch(e){bad++;console.log('FAIL',name,String(e.message).replace(/\s+/g,' ').slice(0,240))}};
 const me=(n='Ann',town='killington-vt')=>({n,town,moved:now(),t:now()}),call=(u,l,o={})=>[`locks/${l}/calls/killington-vt-${l}_${u}`,{u,s:`killington-vt-${l}`,n:'Ann',v:14.5,town:'killington-vt',t:now(),...o}],put=(db,[p,d])=>setDoc(doc(db,p),d);
 await t('call before joining is refused',no(put(A,call('ann',L))));
 await t('signed out cannot join',no(setDoc(doc(X,'players/ann'),me())));
