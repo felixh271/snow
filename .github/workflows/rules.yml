@@ -14,6 +14,6 @@ jobs:
       - run: npm i --no-save --silent firebase-tools @firebase/rules-unit-testing firebase
       - run: npx firebase emulators:exec --only firestore --project snow-17096 "node game/test/rules.mjs" 2>&1 | tee result.txt; test ${PIPESTATUS[0]} -eq 0
       - if: failure()
-        run: grep -E "FAIL|rror|passed" result.txt | head -40 | sed 's/^/::error::/'
+        run: grep -E "^FAIL|of [0-9]+ passed|^Error|AssertionError" result.txt | head -9 | sed 's/^/::error::/'
       - if: success()
         run: grep passed result.txt | sed 's/^/::notice::/'
