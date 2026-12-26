@@ -36,6 +36,8 @@ await t('peek signed out',no(getDocs(collection(X,`locks/${L}/calls`))));
 await t('odd lock name',no(getDocs(collection(X,'locks/abc/calls'))));
 await yes(put(A,call('ann',SOON)));await new Promise(r=>setTimeout(r,8000));
 await t('open after closing, signed out',(async()=>{const q=await getDocs(collection(X,`locks/${SOON}/calls`));if(q.size!==1)throw Error('size '+q.size)})());
+await t('list an old closed contest',yes(getDocs(collection(X,`locks/${PAST}/calls`))));await t('read one old call',yes(getDoc(doc(X,`locks/${PAST}/calls/none`))));
+await t('open one after closing',yes(getDoc(doc(X,call('ann',SOON)[0]))));console.log('clock',Date.now()/1000-T);await new Promise(r=>setTimeout(r,15000));await t('list after closing, later',yes(getDocs(collection(X,`locks/${SOON}/calls`))));
 await t('no change after closing',no(put(A,call('ann',SOON,{v:3}))));
 await t('elsewhere is shut',no(getDoc(doc(A,'other/x'))));
 await env.cleanup();console.log(n-bad+' of '+n+' passed');process.exit(bad?1:0);
