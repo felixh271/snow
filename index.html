@@ -285,7 +285,16 @@ abbr{text-decoration:underline dotted var(--hot) 2px;text-underline-offset:3px;c
 #arenah .r{font:700 clamp(34px,6vw,52px)/1 var(--cond);margin:0 0 8px}
 </style>
 <section id="arenaw" class="v-maps" hidden><div class="w"><h2>Who gets the snow?</h2><p>The latest shared forecast for every arena in the game, from ski towns to cities. Tap a dot.</p><div class="seg" id="arenad"></div><p id="arenasay" class="lead" role="status">Loading the snow board.</p><div id="arenamap"></div><div id="arenakey"></div><div class="scroll"><table id="arenatab"></table></div><p class="note" id="arenanote" style="margin-top:12px"></p></div></section>
-<section id="arenah" class="v-play" hidden><div class="w"><h2>Your home arena</h2><p>Where you'll play once town leaderboards open. Everyone here calls the same storms.</p><div id="arename"></div><div id="arenapick" class="seg" role="group" aria-label="Choose your arena"></div></div></section>
+<section id="arenah" class="v-play" hidden><div class="w"><h2>Your home arena</h2><p>Everyone in a town calls the same storms.</p><div id="arename"></div><div id="arenapick" class="seg" role="group" aria-label="Choose your arena"></div></div></section>
+<section id="town" class="v-play" hidden><div class="w"><h2 id="townh">Town league</h2><p id="towni">Same storm, sealed calls, graded by people with rulers.</p>
+<div id="townme"></div><div id="townst"></div><p id="townmsg" class="note" role="status"></p>
+<h3>Standings</h3><div class="seg" id="townb" role="group" aria-label="Which standings"></div><div id="towntab"></div></div></section>
+<style>
+#town h3{margin:34px 0 10px}#townst{margin-top:22px}#townst h3{margin:0 0 4px}#townst .n{font:700 clamp(56px,11vw,92px)/1 var(--cond);min-width:2.6ch;text-align:center;font-variant-numeric:tabular-nums}#townst .st{display:flex;align-items:center;gap:14px;margin:10px 0 14px}#townst .st button{width:56px;height:56px;border:2px solid var(--ink);border-radius:50%;background:none;font:700 30px/1 var(--cond)}
+.townrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.townrow input{min-height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:500 17px Barlow,sans-serif;width:220px;max-width:100%}
+#towntab table{max-width:720px}#towntab th:nth-child(2),#towntab td:nth-child(2){text-align:left}#towntab .y td,#towntab .y th{font-weight:700;background:var(--soft)}#towntab .m{color:var(--mute)}#towntab td:first-child{width:34px}#townst .crewbars{max-width:720px}
+@media(max-width:600px){#towntab th:nth-child(5),#towntab td:nth-child(5){display:none}#towntab th,#towntab td{padding-inline:6px}}
+</style>
 
 <section id="track" class="v-track" hidden><div class="w"><h2>Storm track</h2><p id="tsay" class="lead"></p>
 <div id="tbox"><div id="tmap"></div><div id="tload" role="status">Finding the storm in each model</div></div><div id="tkey"></div><div id="tbar"><button id="tplay">Play</button><input id="tslide" type="range" min="0" max="0" value="0" aria-label="Time on the track map"><span id="tt"></span></div>
@@ -376,7 +385,7 @@ body[data-v=play] #mini,body[data-v=play] #storms button :not(b){display:none}
 #gameDay ol li{background:var(--soft);color:var(--mute);padding:10px 4px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.15}#gameDay ol li[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}
 #gameDay ul{margin:0 0 10px;padding-left:20px}#gameDay summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
 </style>
-<section id="game" class="v-play" hidden><div class="w"><h2>Make your call</h2><p>Lock a number before the storm. Afterward it is graded against what people nearby measured.</p>
+<section id="game" class="v-play" hidden><div class="w"><h2>You against the models</h2><p>For the exact spot you picked at the top, and for challenging friends. This one stays on your device.</p>
 <div id="gameNow"><div id="gameStake"><div id="gamePic"></div><input type="range" id="gameIn"><div id="gameHit"></div></div><div id="gameSide"></div></div>
 <div id="gameLog" hidden><h3>Your record</h3><dl id="gameRec"></dl><div id="gameHist"></div></div>
 <div id="gameDay" hidden></div></div></section>
@@ -2165,15 +2174,18 @@ const go=document.createElement('button');go.id='crewgo';go.className='btn alt';
 }
 
 // ---------- arena ----------
+const ARENA={list:()=>null,cur:null,pull(){},near:()=>[]};
 { // arenas: towns with enough snow observers to grade a storm. Their forecasts are prepared once on GitHub and shared by everyone.
  const RAW='https://raw.githubusercontent.com/felixh271/snow/game-data/',COL=['#aebac6','#c6e2f7','#93c5ee','#5b9fe0','#2f78cb','#1b55a8','#a98be0','#5e2ea6','#24093f'],BR=[.5,1,2,4,6,10,15,24];
  let A=null,B=null,at=0,busy=null,win='d3',map=null,dots=null,sig='',sm='',bad=false;const C=v=>COL[BR.filter(b=>v>=b).length],nm=a=>`${a.n}, ${a.st}`;
+ ARENA.list=()=>A;
  const pull=()=>busy??=Promise.all([A?0:get(RAW+'arenas.json'),get(RAW+'board.json',{cache:'no-store'})]).then(([a,b])=>{if(a)A=a;const m=new Map(b.towns.map(x=>[x.id,x]));B={...b,m};at=Date.now();bad=false;later()}).catch(()=>{bad=true;setTimeout(()=>{busy=null;later()},9e4);show()}).finally(()=>{if(!bad)busy=null});
+ ARENA.pull=()=>{if(!A&&!bad)pull()};
  const rank=()=>A.map(a=>{const mi=milesTo(a.lat,a.lon),dz=S.elev==null?0:Math.abs(a.el-S.elev*3.281);return{a,mi,c:mi+dz/60}}).sort((x,y)=>x.c-y.c);
  function home(){if(!A){put($('arename'),`<p>${bad?'The arena list is not answering. Trying again in a minute.':'Finding your arena.'}</p>`);return}
-  const R=rank(),sv=store('arena'),near=R.filter(r=>r.mi<=60).slice(0,5),h=near.find(r=>r.a.id===sv)||near[0];if(!h){put($('arename'),'<p>No arena within 60 miles yet. A town needs at least four people who measure snow, and winters with 15 inches or more.</p>');put($('arenapick'),'');return}
+  const R=rank(),sv=ARENA.town||store('arena'),near=R.filter(r=>r.mi<=60).slice(0,5),h=ARENA.town?R.find(r=>r.a.id===sv):near.find(r=>r.a.id===sv)||near[0];if(!h){put($('arename'),'<p>No arena within 60 miles yet. A town needs at least four people who measure snow, and winters with 15 inches or more.</p>');put($('arenapick'),'');return}
   const a=h.a;put($('arename'),`<p class="r">${esc(nm(a))}</p><p>${h.mi<3?'Right where you are':Math.round(h.mi/(S.metric?.6214:1))+(S.metric?' km':' mi')+' away'}, at ${hgt(a.el/3.281)}${a.ski?' at the base':''}. ${a.obs} people within 15 miles measured snow there lately, enough to grade a storm.${a.yr?` A normal winter brings about ${round(depth(a.yr))} ${uw()}${a.ski?' to nearby towns':''}.`:''}</p>`);
-  btns($('arenapick'),near.map(r=>[r.a.id,nm(r.a)]),a.id,v=>{store('arena',v);home()})}
+  ARENA.cur=a;ARENA.near=()=>near.map(r=>r.a);if(ARENA.town){put($('arenapick'),'');return}btns($('arenapick'),near.map(r=>[r.a.id,nm(r.a)]),a.id,v=>{store('arena',v);home();later()})}
  function show(){btns($('arenad'),[['d3','Next 3 days'],['d7','Next 7 days']],win,v=>{win=v;sig='';show()});if(!B||!A){$('arenasay').textContent=bad?'The snow board is not answering. Trying again in a minute.':'Loading the snow board.';return}
   const s=[B.at,win,S.metric,S.ratio,!!map].join();if(s===sig)return;sig=s;const k=S.ratio/10,V=A.map(a=>({a,q:B.m.get(a.id)?.[win]?.map(x=>x*k)})).filter(x=>x.q).sort((x,y)=>y.q[1]-x.q[1]),f=v=>nice(depth(v)),n=V.filter(x=>x.q[1]>=1).length,t=V[0],old=Date.now()/1000-B.at>12*H;
   $('arenasay').textContent=!t||t.q[1]<1?'No arena has an inch in the forecast. Enjoy the quiet.':`${n} of ${V.length} arenas have ${S.metric?'2.5 cm':'an inch'} or more coming. ${nm(t.a)} leads with about ${f(t.q[1])} ${uw()}.`;
@@ -2186,6 +2198,59 @@ const go=document.createElement('button');go.id='crewgo';go.className='btn alt';
  mod({ids:['arenaw'],lazy:true,draw(){if(!B&&!bad)pull();if(document.body.dataset.v==='maps'){mk();map?.invalidateSize()}show()},tick(){if(B&&Date.now()-at>20*60e3)pull()}});
  mod({ids:['arenah'],draw(){if(document.body.dataset.v!=='play')return;if(!A&&!bad)pull();home()}});
  $('crewme').after($('arenah'));
+}
+
+// ---------- town ----------
+{ // the town league. Calls go straight to the database, sealed until the storm starts. Grading and standings come back as plain files from GitHub.
+ const FB={k:'AIzaSyCXwtfknfNYNQOIPElwZ-_IQmI_QI-Qmgg',p:'snow-17096'},DB=`projects/${FB.p}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',RAW='https://raw.githubusercontent.com/felixh271/snow/game-data/';
+ let me=store('town'),mine=store('town.calls')||{},St=null,Se=null,res={},at=0,wait=0,open_=store('town.open')||0,val=null,vid='',busy='',msg='',edit=false,board=store('town.board')||'',sig='',pid='';
+ const el=i=>$('town'+i),now=()=>Date.now()/1000,sav=()=>{store('town',me);store('town.calls',mine)},amtI=v=>nice(depth(v))+' '+lenU();if(me)ARENA.town=me.town;
+ const hash=async u=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,10);if(me)hash(me.uid).then(h=>{pid=h;sig='';later()});
+ const post=async(u,b,h={})=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',...h},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error?.message||r.status),{code:r.status,st:j.error?.status});return j};
+ let tok={v:'',till:0};
+ async function sign(){ // silent account: no email, no password, one per browser
+  if(tok.v&&tok.till>now()+60)return tok.v;const s=store('town.key');
+  if(s?.r){const f=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.k}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(s.r)}),j=await f.json();if(!f.ok)throw Error('sign-in');store('town.key',{r:j.refresh_token,u:j.user_id});tok={v:j.id_token,till:now()+ +j.expires_in};return tok.v}
+  const j=await post(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.k}`,{returnSecureToken:true});store('town.key',{r:j.refreshToken,u:j.localId});tok={v:j.idToken,till:now()+ +j.expiresIn};return tok.v}
+ const uid=()=>store('town.key').u,S_=v=>({stringValue:v}),srv=f=>({fieldPath:f,setToServerValue:'REQUEST_TIME'});
+ const write=async w=>{const t=await sign();return post(`${FS}${DB}:commit`,{writes:[w]},{Authorization:'Bearer '+t})};
+ const card=(n,town,moved)=>write({update:{name:`${DB}/players/${uid()}`,fields:{n:S_(n),town:S_(town)}},...(moved?{}:{updateMask:{fieldPaths:['n','town']}}),updateTransforms:[...(moved?[srv('moved')]:[]),srv('t')]});
+ const why=x=>x.code===403||x.st==='PERMISSION_DENIED'?'':x.code===429?'The league has hit its free limit for today. Try again tomorrow.':'That did not go through. Check your connection and try again.';
+ const clean=s=>String(s??'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g,'').trim().slice(0,16);
+ async function pull(){if(wait)return;wait=1;try{if(!open_){const r=await fetch(`${FS}${DB}/locks/1000000000/calls?pageSize=1`);if(r.ok){open_=1;store('town.open',1)}}const g=f=>get(RAW+f,{cache:'no-store'});[St,Se]=await Promise.all([g('storms.json'),g('season.json').catch(()=>Se)]);at=Date.now();await results()}catch{at=Date.now()-17*60e3}finally{wait=0;sig='';later()}}
+ const town=()=>me?.town||ARENA.cur?.id,arena=()=>ARENA.list()?.find(a=>a.id===town());
+ const storms=()=>(St?.storms||[]).filter(s=>s.town===town()).sort((a,b)=>a.lock-b.lock),shut=s=>Math.min(s.lock,s.st);
+ async function results(){for(const s of storms())if(s.n!=null&&(res[s.id]?.at!==St.at)){const r=await get(RAW+'r/'+s.id+'.json',{cache:'no-store'}).catch(()=>null);if(r)res[s.id]={...r,at:St.at}}}
+ const tf=(t,z,o)=>new Intl.DateTimeFormat('en-US',{timeZone:z,...o}).format(t*1000),dy=(t,z)=>tf(t,z,{weekday:'short',month:'short',day:'numeric'}),hr=(t,z)=>tf(t,z,{weekday:'short',hour:'numeric'});
+ const act=async(k,f)=>{if(busy)return;busy=k;msg='';sig='';draw();try{await f()}catch(x){msg=x.say||why(x)||'The league turned that down. If you just moved towns, you can move again after 14 days.'}busy='';sig='';draw()};
+ async function join(){const n=clean($('townname').value),a=arena();if(!n){msg='Type a nickname first.';sig='';draw();return}if(!a)return;
+  act('join',async()=>{await sign();if(me){await card(n,me.town,false);me.n=n}else{await card(n,a.id,true);me={n,town:a.id,uid:uid(),moved:now()};ARENA.town=me.town;pid=await hash(me.uid)}edit=false;sav();msg=''})}
+ function move(id){act('move',async()=>{await card(me.n,id,true);me.town=id;me.moved=now();ARENA.town=id;edit=false;sav();at=0;pull()})}
+ function send(s){const v=val;act('call',async()=>{if(now()>=shut(s))throw{say:'This contest just closed.'};await write({update:{name:`${DB}/locks/${s.lock}/calls/${s.id}_${uid()}`,fields:{u:S_(uid()),s:S_(s.id),n:S_(me.n),town:S_(me.town),v:{doubleValue:v}}},updateTransforms:[srv('t')]});mine[s.id]={v,t:now()};sav();msg='Sealed. You can change it until the contest closes.'})}
+ const bars=(E,z)=>`<ul class="crewbars">${E.map(e=>`<li class="${e.y?'y':e.h?'h':''}"><span>${e.r??''}</span><span${e.id?` title="Player code ${e.id}"`:''}>${esc(e.n)}</span><i style="width:${e.w}%"></i><span>${esc(amtI(e.v))}</span></li>`).join('')}</ul>`;
+ function contest(s,a){const z=a.tz,r=res[s.id],m=mine[s.id],o=now()<shut(s),name=`<h3>${esc(a.n)}: storm of ${esc(dy(s.st,z))}</h3>`;
+  if(r?.truth!=null){const E=r.e.map(e=>({k:e[0],id:e[0]==='p'?e[1]:'',n:e[2],v:e[3],w:e[4],h:e[0]==='p',y:e[0]==='p'&&e[1]===pid,pt:e[5],ms:Math.abs(e[3]-r.truth)}));E.forEach(e=>e.r=E.filter(x=>x.ms<e.ms-1e-9).length+1);const y=E.find(e=>e.y),sh=E.filter((e,i)=>i<8||e.y);return`${name}<p class="lead">${esc(amtI(r.truth))} measured, the middle of ${r.n} reports.${y?` You said ${esc(amtI(y.v))}: ${GAME.ord(y.r)} of ${E.length}, ${y.pt} points.`:''}${s.done==null?' Late reports can still nudge this.':''}</p>${bars(sh)}<p class="note">Bars show accuracy out of 100. Blue bars are people.</p>`}
+  if(!o){if(s.done===0)return`${name}<p>Nobody nearby measured this one, so it does not count.</p>`;const C=r?.calls;return`${name}<p class="lead">${now()<s.b?'The storm is on. Calls are locked.':'Waiting for the morning reports from people with rulers.'}${m?` You said ${esc(amtI(m.v))}.`:''}</p>${C?C.length?`<p>${C.length} ${C.length>1?'people':'person'} called it:</p>`+bars(C.map(c=>({n:c[1],id:c[0],v:c[2],h:1,y:c[0]===pid,w:Math.min(100,c[2]/Math.max(...C.map(x=>x[2]),1)*100)})).sort((x,y)=>y.v-x.v)):'<p>Nobody in town called this one.</p>':'<p class="note">Everyone\'s calls are revealed here within a few hours of closing.</p>'}`}
+  if(vid!==s.id){vid=s.id;val=m?.v??null}
+  const g=GAME.all().find(n=>n.g!=null&&n.kind==='snow'&&milesTo(n.p.lat,n.p.lon,{lat:a.lat,lon:a.lon})<12&&n.a<s.b&&n.b>s.a),step=S.metric?1/2.54:.5;if(val==null)val=g?Math.round(g.g*2)/2:0;
+  const ch=m&&Math.abs(m.v-val)<.01;return`${name}<p class="lead">Starts around ${esc(hr(s.st,z))}. Calls close then, and nobody can see yours until they do.</p>${me?`<div class="st"><button data-t="dn" aria-label="Less">−</button><span class="n" aria-live="polite">${esc(nice(depth(val)))}</span><button data-t="up" aria-label="More">+</button><span>${uw()}<br>of new snow in town</span></div><div class="townrow"><button class="btn" data-t="call" ${busy||ch?'disabled':''}>${busy==='call'?'Sealing':ch?'Sealed: '+esc(amtI(m.v)):m?'Change my call':'Seal my call'}</button>${g&&!m&&Math.abs(g.g-val)>.3?`<button class="lnk" data-t="use" data-v="${g.g}">Use my ${esc(amtI(g.g))} from below</button>`:''}</div>${m?`<p>You are up against ${Object.keys(s.m).length} models. They run from ${esc(amtI(Math.min(...Object.values(s.m))))} to ${esc(amtI(Math.max(...Object.values(s.m))))}, and our forecast says ${esc(amtI(s.q[1]))}.</p>`:'<p class="note">The models\' numbers for this contest show after you seal yours.</p>'}`:'<p>Join to make your call.</p>'}`}
+ function table(a){if(!Se){put(el('tab'),'<p class="note">Loading the standings.</p>');return}
+  const st=a?.st,L=new Map((ARENA.list()||[]).map(x=>[x.id,x])),P=Se.p.map(p=>({id:p[0],n:p[1],t:p[2],pt:p[3],s:p[4],w:p[5],av:p[6],y:p[0]===pid})),inT=P.filter(p=>p.t===a?.id),B=board||(inT.length>=5?'t':P.filter(p=>L.get(p.t)?.st===st).length>=5?'s':'t');
+  btns(el('b'),[['t',a?a.n:'Town'],['s',st||'State'],['u','Everyone']],B,v=>{board=v;store('town.board',v);sig='';draw()});
+  let R=B==='t'?inT:B==='s'?P.filter(p=>L.get(p.t)?.st===st):P;if(B==='t')R=[...R,...Object.entries(Se.m[a?.id]||{}).map(([n,v])=>({n,pt:v[0],s:v[1],m:1}))];R.sort((x,y)=>y.pt-x.pt);R.forEach(p=>p.r=R.filter(q=>q.pt>p.pt).length+1);const top=R.filter((p,i)=>i<50||p.y);
+  put(el('tab'),top.length?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th></th><th>Forecaster</th><th>Points</th><th>Storms</th><th>Closest</th></tr></thead><tbody>${top.map(p=>`<tr class="${p.y?'y':p.m?'m':''}"><td>${p.r}</td><th scope="row" ${p.id?`title="Player code ${p.id}"`:''}>${esc(p.n)}${B!=='t'&&!p.m?` <small>${esc(L.get(p.t)?.n||'')}</small>`:''}</th><td>${p.pt}</td><td>${p.s}</td><td>${p.m?'':p.w}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">Up to 100 for accuracy, plus 5 for each model you beat. Your ten best storms count, so a snowy town is no advantage. Closest means you beat everyone else in town.</p>`:`<p style="margin-top:14px">No graded storms ${B==='t'?'here':'yet'}. ${B==='t'?'The first one puts everyone on the board, models included.':'Check back after the first one.'}</p><p class="note">Up to 100 points for accuracy, plus 5 for each model you beat. Your ten best storms count.</p>`)}
+ function draw(){if(document.body.dataset.v!=='play')return;if(Date.now()-at>20*60e3)pull();ARENA.pull();const a=arena(),X=storms(),live=X.filter(s=>s.done==null&&!(res[s.id]?.truth!=null&&now()>s.b+3*86400)),last=X.filter(s=>res[s.id]?.truth!=null).at(-1);
+  const k=JSON.stringify([a?.id,St?.at,Se?.at,Object.keys(res).map(i=>[i,res[i].truth,res[i].calls?.length]),me,mine,val,busy,msg,edit,board,open_,pid,S.metric,X.map(s=>now()<shut(s)),GAME.all().map(n=>[n.id,n.g])]);if(k===sig)return;sig=k;
+  el('h').textContent=a?`${a.n} league`:'Town league';el('msg').textContent=msg;
+  if(!open_){put(el('me'),'<p class="lead">Opening soon.</p>');put(el('st'),'');table(a);return}
+  const f=(v,b)=>`<div class="townrow"><label for="townname">Nickname</label><input id="townname" maxlength="16" autocomplete="nickname" value="${esc(v)}"><button class="btn" data-t="join" ${busy||!a?'disabled':''}>${busy==='join'?'One moment':b}</button></div>`,typed=$('townname')?.value;
+  if(!$('townname')||busy||document.activeElement?.id!=='townname')put(el('me'),!me?(a?f(typed??store('me')?.name??'',`Join ${esc(a.n)}`)+'<p class="note">Stored online: your nickname, your town and your calls. No email, no exact location. One home town at a time, and you can move every 14 days.</p>':'<p>Pick a place near a home arena to join.</p>'):edit?f(typed??me.n,'Save')+(now()-me.moved>14*86400?`<div class="townrow"><span>Move to</span>${rankNear().map(x=>`<button class="btn alt" data-t="move" data-v="${x.id}">${esc(x.n)}, ${x.st}</button>`).join('')||'Search for a town first, then come back.'}</div>`:`<p class="note">You can move towns after ${esc(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric'}).format((me.moved+14*86400)*1000))}.</p>`)+'<button class="lnk" data-t="edit">Never mind</button>':`<p>Playing as <b>${esc(me.n)}</b>. <button class="lnk" data-t="edit">Change</button></p>`);
+  put(el('st'),!a||!St?'<p>Loading the contests.</p>':(live.length?live.map(s=>contest(s,a)).join('<br>'):`<p class="lead">No contest open in ${esc(a.n)}.</p><p>One opens by itself when an inch or more is on the way, up to four days ahead.</p>`)+(last&&!live.includes(last)?'<br>'+contest(last,a):''));table(a)}
+ const rankNear=()=>(ARENA.list()||[]).map(a=>[milesTo(a.lat,a.lon),a]).filter(x=>x[0]<60&&x[1].id!==me.town).sort((x,y)=>x[0]-y[0]).slice(0,5).map(x=>x[1]);
+ $('town').onclick=x=>{const b=x.target.closest('[data-t]');if(!b||b.disabled)return;const t=b.dataset.t,st=S.metric?1/2.54:.5;if(t==='join')join();else if(t==='edit'){edit=!edit;msg='';sig='';draw();$('townname')?.focus()}else if(t==='move')move(b.dataset.v);else if(t==='up'||t==='dn'){val=Math.max(0,Math.min(120,Math.round((val+(t==='up'?st:-st))/st)*st));msg='';sig='';draw();el('st').querySelector(`[data-t=${t}]`)?.focus({preventScroll:true})}else if(t==='use'){val=+b.dataset.v;sig='';draw()}else if(t==='call'){const s=storms().find(s=>s.id===vid);if(s)send(s)}};
+ $('town').addEventListener('keydown',x=>{if(x.key==='Enter'&&x.target.id==='townname'){x.preventDefault();join()}});
+ mod({ids:['town'],reset(){sig='';if(!me){val=null;vid=''}},draw,tick(){sig='';draw()}});
+ $('arenah').after($('town'));const h0=GAME.hook.locked;GAME.hook.locked=()=>{h0?.();sig='';draw()};
 }
 
 // ---------- air ----------

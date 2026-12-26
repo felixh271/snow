@@ -13,6 +13,7 @@ A weather page that shows what each forecast model says, side by side, and expla
 - Watch it pile up: the storm in a front yard, hour by hour, for any model
 - Play tab: call the storm, get graded against local observers, earn ranks and badges
 - Who gets the snow: a national board of 425 arenas, prepared a few times a day by GitHub (see `game/`)
+- Town leagues: sealed calls on Firebase, graded on GitHub, town, state and national standings (see `game/`)
 - Challenge links: friends' calls travel inside the link, so there is no server and no account
 - Snow, sleet or rain: follow a flake through the real air above town
 - The steering wheel: jet stream map, GFS and Euro
