@@ -14,8 +14,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q omfiles==1.2.0 numpy requests
-      - run: git fetch -q --depth 1 origin game-data && mkdir -p prev && git archive FETCH_HEAD | tar x -C prev || echo "First run"
+      # the season lives on that branch, so stop if it exists but cannot be read
+      - run: |
+          mkdir -p prev
+          if git ls-remote --exit-code origin refs/heads/game-data >/dev/null; then git fetch -q --depth 1 origin game-data && git archive FETCH_HEAD | tar x -C prev; else test $? -eq 2; fi
       - run: python game/forecast.py prev
+      - run: python game/league.py prev
       # one commit, replaced every time, so the repository never grows
       - run: |
           cd out && git init -q -b game-data && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

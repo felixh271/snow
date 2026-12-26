@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // One small card per player: nickname and home town. Only the player can see or change it.
+    // Moving to another town is allowed once every 14 days.
+    match /players/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function good(d) {
+        return d.keys().hasOnly(['n', 'town', 'moved', 't']) && d.keys().hasAll(['n', 'town', 'moved', 't'])
+          && d.n is string && d.n.size() >= 1 && d.n.size() <= 16
+          && d.town is string && d.town.matches('^[a-z0-9-]{3,50}$')
+          && d.t == request.time;
+      }
+      allow get: if mine();
+      allow create: if mine() && good(request.resource.data) && request.resource.data.moved == request.time;
+      allow update: if mine() && good(request.resource.data) && (
+        (request.resource.data.town == resource.data.town && request.resource.data.moved == resource.data.moved) ||
+        (request.resource.data.moved == request.time && request.time > resource.data.moved + duration.value(14, 'd')));
+    }
+
+    // Calls are filed under the moment the contest closes. Until then nobody can read them; after that nobody can change them.
+    match /locks/{lock}/calls/{id} {
+      function open() {
+        return lock.matches('^[0-9]{10}$') && request.time.toMillis() < int(lock) * 1000
+          && int(lock) * 1000 < request.time.toMillis() + 864000000;
+      }
+      function card() { return get(/databases/$(database)/documents/players/$(request.auth.uid)).data; }
+      function good(d) {
+        return d.keys().hasOnly(['u', 's', 'n', 'v', 't', 'town']) && d.keys().hasAll(['u', 's', 'n', 'v', 't', 'town'])
+          && d.u == request.auth.uid && id == d.s + '_' + request.auth.uid
+          && d.town == card().town && d.n == card().n
+          && d.s is string && d.s.matches(d.town + '-[0-9]{10}')
+          && d.v is number && d.v >= 0 && d.v <= 120 && d.t == request.time;
+      }
+      allow read: if lock.matches('^[0-9]{10}$') && request.time.toMillis() > int(lock) * 1000;
+      allow create, update: if request.auth != null && open() && good(request.resource.data);
+    }
+  }
+}

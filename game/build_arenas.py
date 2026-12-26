@@ -38,6 +38,9 @@ P=xyz(np.array([a['lat'] for a in A]),np.array([a['lon'] for a in A]));ix={}
 for k,nx in {'HRRR':1799,'RRFS':1799,'HRDPS':2540,'RDPS':1140,'Euro':1440,'Euro_AI':1440,'GFS':3072,'GFS_AI':1440,'Canada':2400,'UK_Met':2560}.items():
     g=np.fromfile(G+k+'.bin','f4').reshape(-1,2);m=(g[:,0]>22)&(g[:,0]<52)&(g[:,1]>-128)&(g[:,1]<-64);w=np.flatnonzero(m);d,i=cKDTree(xyz(g[w,0],g[w,1])).query(P);f=w[i]
     ix[k.replace('_',' ')]=[[int(j//nx),int(j%nx)] if q*R<18 else None for j,q in zip(f,d)];print(k,'miles off, worst',round(float(np.max(np.where(d*R<18,d*R,0))),1),'uncovered',sum(q*R>=18 for q in d))
+from timezonefinder import TimezoneFinder
+Z=TimezoneFinder()
+for a in A: a['tz']=Z.timezone_at(lat=a['lat'],lng=a['lon'])
 json.dump(A,open(HERE+'/arenas.json','w'),separators=(',',':'));json.dump(ix,open(HERE+'/grid.json','w'),separators=(',',':'))
 from collections import Counter
 print(nt_,'towns',len(A)-nt_,'mountains',Counter(a['st'] for a in A));print([a for a in A if a['st'] in('NH','VT')])
