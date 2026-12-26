@@ -1,7 +1,7 @@
 {
  "name": "Snow Models",
  "short_name": "Snow",
- "description": "What each weather model says about the next storm, and why they disagree.",
+ "description": "Everyday weather, and what each model says about the next storm.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -23,16 +23,20 @@
  ],
  "shortcuts": [
   {
+   "name": "Today",
+   "url": "./#today"
+  },
+  {
+   "name": "Storm",
+   "url": "./#storm"
+  },
+  {
    "name": "Maps",
    "url": "./#maps"
   },
   {
-   "name": "Storm track",
-   "url": "./#track"
-  },
-  {
-   "name": "On the ground",
-   "url": "./#ground"
+   "name": "Play",
+   "url": "./#play"
   }
  ]
 }

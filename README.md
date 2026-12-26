@@ -5,6 +5,7 @@ A weather page that shows what each forecast model says, side by side, and expla
 - 12 models per storm (HRRR, RRFS, Euro, GFS, ICON, Canadian, UK Met, NBM and two AI models), plus the official National Weather Service number
 - A written forecast for each storm, a boom or bust chart from about 140 simulated storms, and a check on how each model has swung between runs
 - Snow maps with printed totals for 10 models, at 10:1 or the Kuchera ratio, for one storm or the whole run, plus a blended map, side-by-side comparison, temperature and live US radar
+- Today tab: right now, what to wear, good hours to be out, next 24 hours, ten days with model spread, sun, moon, and how today compares with the record books
 - Storm brief: tap-through slides you can save and post
 - How big is this, really: the storm against every one in the local logbook
 - Two weeks out: which way the odds lean, against normal
