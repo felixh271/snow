@@ -221,14 +221,15 @@ abbr{text-decoration:underline dotted var(--hot) 2px;text-underline-offset:3px;c
 #scene-bars{position:relative;height:62px;margin:12px 10px 0}#scene-bars i{position:absolute;bottom:20px;display:flex;flex-direction:column;justify-content:flex-end;opacity:.45}#scene-bars i.on{opacity:1}#scene-bars u{display:block;background:var(--snowc)}#scene-bars u+u{background:var(--rainc)}#scene-bars span{position:absolute;bottom:-2px;font-size:13px;line-height:18px;color:var(--mute);white-space:nowrap;border-left:1px solid var(--mute);padding-left:4px}
 #scene-ctl{display:flex;gap:14px;align-items:center;margin-top:10px}#scene-ctl button{min-width:104px}
 #scene-sl{display:block;width:100%;height:44px;margin:0;accent-color:var(--hot)}
-#scene-cap{margin:14px 0 4px;max-width:none}#scene-n{max-width:70ch;margin:14px 0 0}
+#scene-ref{margin:12px 0 0;min-height:32px;max-width:none;font:700 26px/1.2 var(--cond)}#scene-cap{margin:14px 0 4px;max-width:none}#scene-n{max-width:70ch;margin:14px 0 0}
 @media(max-width:600px){#scene-top{grid-template-columns:1.35fr 1fr 1fr 1fr;gap:4px 8px;margin-top:10px}#scene-top b{font-size:22px}#scene-top span{display:block;line-height:1.3}#scene-cap{font-size:18px}#scene-top #scene-cu{min-height:55px}#scene-cv{height:340px}#scene-src{flex-wrap:nowrap;overflow-x:auto;padding:3px;margin:0 -3px}#scene-src button{flex:none}}
 </style>
-<section id="scene" class="v-storm" hidden><div class="w"><h2>Watch it pile up</h2><p>This storm in a front yard, hour by hour. Pick a model to see its version.</p>
+<section id="scene" class="v-storm" hidden><div class="w"><h2>Watch it pile up</h2><p>This storm at your front door, hour by hour. Pick a model to see its version.</p>
 <div class="seg" id="scene-src" role="group" aria-label="Whose forecast to play"></div>
 <p class="lead" id="scene-cap"></p>
 <div id="scene-top"><div><b id="scene-h"></b><span id="scene-sky"></span></div><div><b id="scene-t"></b><span>Temp</span></div><div><b id="scene-r"></b><span id="scene-ru"></span></div><div><b id="scene-c"></b><span id="scene-cu"></span></div></div>
 <canvas id="scene-cv" role="img" aria-label="Front yard scene"></canvas>
+<p id="scene-ref"></p>
 <div id="scene-bars" aria-hidden="true"></div>
 <input id="scene-sl" type="range" min="0" max="1" step="1" value="0" aria-label="Hour of the storm">
 <div id="scene-ctl"><button class="btn" id="scene-play">Play</button><span class="note" id="scene-key"></span></div>
@@ -1822,49 +1823,49 @@ function branch(L,a,n,id,lean){ // a bare tree; thin twigs bend more than the tr
 function render(){
  if(!R||!W)return;const s=R.s,z=at(s,pos),T0=s.A+pos*H,D=sn(z.cw),alt=sunAlt(T0),day=cl((alt+8)/14),n=1-day*day*(3-2*day),dusk=4*n*(1-n),{LT,DK,hot}=C,P=R.ppi*Q/480;
  const night=mix(DK,hot,C.dk?.16:.13),sky=mix(mix(mix(mix(LT,DK,C.dk?.3:.12),hot,.1),night,n),hot,dusk*.22),lit=(c,f=.62)=>mix(c,night,n*f+(C.dk?.12*(1-n):0)),gray=f=>mix(LT,DK,f);
- const white=lit(LT,.36),face=mix(white,hot,.2),lawn=lit(gray(.3),.6),soil=lit(gray(.5),.65),dark=mix(DK,LT,.1+n*.16),cover=cl(D/.35),gust=z.q.g,lean=cl(gust/90,0,1.1)*(1+.35*Math.sin(clock*2.1)+.2*Math.sin(clock*5.3));
- const small=W<600,hor=Q*.53,yF=Q*.89,gy=k=>hor+(yF-hor)*k/P,plane=(X,k,f)=>{x.save();x.translate(X,gy(k));x.scale(k,k);f();x.restore()},ground=k=>{const y=gy(k)-D*k;x.fillStyle=css(mix(lawn,mix(white,hot,.05),cover));x.fillRect(0,y,W,Q-y)};
+ const white=lit(LT,.36),face=mix(white,hot,.2),lawn=lit(gray(.3),.6),soil=lit(gray(.5),.65),dark=mix(DK,LT,C.dk?.16:.1),cover=cl(D/.35),gust=z.q.g,lean=cl(gust/90,0,1.1)*(1+.35*Math.sin(clock*2.1)+.2*Math.sin(clock*5.3));
+ const small=W<600,yF=Q*.89;
  x.setTransform(R.dpr,0,0,R.dpr,0,0);x.fillStyle=css(sky);x.fillRect(0,0,W,Q);
- // far hills
- for(const [a,b,sd] of [[.13,.05,1],[.06,.04,4]]){x.fillStyle=css(mix(sky,n>.5?LT:DK,a===.13?.05:.1));x.beginPath();x.moveTo(0,hor+9);for(let i=0;i<=40;i++){const u=i/40;x.lineTo(u*W,hor-Q*(a+b*Math.sin(u*5+sd)*.6+b*Math.sin(u*13+sd*2)*.3))}x.lineTo(W,hor+9);x.fill()}
- const kh=(small?.52:.92)*Q/480,hx=W*(small?.68:.75);
- // house
- plane(hx,kh,()=>{const wall=css(lit(gray(.06),.6)),trim=css(lit(gray(.45),.5)),roof=css(lit(gray(.72),.5)),win=n>.35?css(mix(C.sun,LT,.35)):css(lit(gray(.55)));
-  box(100,-262,26,90,trim);if(D>.05)box(98,-262-D,30,D+1,css(white),2);
-  box(-170,-122,340,124,wall);poly([[-192,-118],[-140,-216],[140,-216],[192,-118]],roof);
-  if(D>.05){x.globalAlpha=cl(D/.8)*.94;poly([[-192,-118],[-141,-216-D],[141,-216-D],[192,-118],[192,-118-D*.2]],css(white));x.globalAlpha=1}
-  poly([[-46,-122],[0,-186],[46,-122]],wall);x.strokeStyle=roof;x.lineWidth=7;x.beginPath();x.moveTo(-54,-114);x.lineTo(0,-190);x.lineTo(54,-114);x.stroke();if(D>.05){x.strokeStyle=css(white);x.lineWidth=Math.max(2,D*.8);x.beginPath();x.moveTo(-54,-119-D*.4);x.lineTo(0,-195-D*.4);x.lineTo(54,-119-D*.4);x.stroke()}
-  for(const [a,b,w,h] of [[-138,-92,58,48],[80,-92,58,48],[-12,-160,24,24]]){box(a-4,b-4,w+8,h+8,trim);box(a,b,w,h,win);x.fillStyle=trim;x.fillRect(a+w/2-1.5,b,3,h);x.fillRect(a,b+h/2-1.5,w,3);if(D>.05)box(a-5,b+h+4-Math.min(D,14),w+10,Math.min(D,14),css(white),2)}
-  box(-20,-84,40,84,css(lit(hot,.45)),2);box(11,-44,4,4,css(LT),2);box(-30,-6,60,8,trim)});
- ground(kh);
- if(n>.35)plane(hx,kh,()=>{x.globalAlpha=(n-.35)*.4;for(const a of [-138,80])poly([[a,1-D],[a+58,1-D],[a+90,34-D],[a-32,34-D]],css(mix(C.sun,LT,.3)));x.globalAlpha=1});
- // tree
- const kt=(small?.62:1)*Q/480;plane(W*(small?.3:.42),kt,()=>{x.strokeStyle=css(lit(gray(.74),.42));x.lineCap='round';branch(74,.02,5,1,lean)});ground(kt);
- // car, parked by the house
- if(!small)plane(W*.53,1.32*Q/480,()=>{const b=css(lit(mix(hot,DK,.15),.5)),g=css(lit(gray(.62),.5));curve('M-88-16Q-90-36-72-38L-46-41Q-32-58-14-58L22-58Q40-57 54-40L78-36Q90-33 88-16Z',b);curve('M-38-41Q-28-53-13-53L0-53 0-41ZM5-53L21-53Q34-52 44-41L5-41Z',g);for(const w of [-54,54]){x.fillStyle=css(dark);x.beginPath();x.arc(w,-13,13,0,TAU);x.fill();x.fillStyle=css(lit(gray(.3)));x.beginPath();x.arc(w,-13,6,0,TAU);x.fill()}
-  if(D>.05){x.globalAlpha=cl(D/.35);curve(`M-30-57Q-28-${57+D}-14-${58+D}L22-${58+D}Q36-${57+D} 40-54Q32-58 22-58L-14-58Q-24-58-30-57ZM-84-36Q-82-${38+D}-70-${38+D}L-44-${40+D}-44-41-72-38ZM56-40L56-${40+D*.9}Q76-${37+D} 84-34L78-36Z`,css(white));x.globalAlpha=1}});
- if(!small)ground(1.32*Q/480);
- // mailbox
- const km1=Math.min(P*.92,(small?2:3.1)*Q/480);plane(W*(small?.9:.95),km1,()=>{box(-2,-42,4,44,css(lit(gray(.6),.45)));curve('M-11-41V-49Q-11-56-4-56H6Q12-56 12-49V-41Z',css(dark));curve('M-11-41V-49Q-11-56-4.5-56 2-56 2-49V-41Z',css(mix(dark,LT,.2)));box(5,-60,1.4,11,css(hot));box(1.8,-60,4.5,3.4,css(hot));if(D>.05){x.globalAlpha=cl(D/.35);curve(`M-10.5-51Q-10-56-4-56H6Q11-56 11.5-51Q12-${54+D} 7-${56+D}H-5Q-11-${54+D}-10.5-51Z`,css(white));x.globalAlpha=1}});ground(km1);
+ // far hills and field
+ const fieldY=yF-20*P;for(const [a,b,sd] of [[.13,.05,1],[.06,.04,4]]){x.fillStyle=css(mix(sky,n>.5?LT:DK,a===.13?.05:.1));x.beginPath();x.moveTo(0,fieldY+9);for(let i=0;i<=40;i++){const u=i/40;x.lineTo(u*W,fieldY-Q*(a+b*Math.sin(u*5+sd)*.6+b*Math.sin(u*13+sd*2)*.3))}x.lineTo(W,fieldY+9);x.fill()}
+ x.fillStyle=css(mix(lawn,mix(sky,white,.42),cover));x.fillRect(0,fieldY,W,Q-fieldY);
+ const two=R.stake&&R.gauge,at1=(X,f)=>{x.save();x.translate(X,yF);x.scale(P,P);f();x.restore()},q0=small?{dog:two?.53:.45,me:two?.75:.69,door:two?1.02:.95}:{dog:two?.3:.235,me:two?.425:.365,door:.56},px={dog:W*q0.dog,me:W*q0.me,door:W*q0.door},wl=px.dog-19*P;
+ if(!small){px.win=px.door+48*P;px.wr=px.win+27*P;px.post=Math.max(px.wr+17*P,W*.9);if(px.post>W-13*P)px.post=0}const wr=small?W+9:px.wr;
+ if(!small){x.save();x.translate(W*.965,fieldY+2);x.scale(Q/520,Q/520);x.strokeStyle=css(lit(gray(.6),.42));x.lineCap='round';branch(62,.02,5,1,lean);x.restore()}
+ // the front of the house, right behind everyone. Its door is a standard 80 inches
+ const wall=lit(gray(.07),.62),trim=css(lit(gray(.42),.5)),glow=n>.35?css(mix(C.sun,LT,.35)):css(lit(gray(.5))),cap=(a,b,w)=>{if(D>.05)box(a,-b-D,w,D+.6,css(white),Math.min(1.5,D/2))};
+ x.fillStyle=css(wall);x.fillRect(wl,0,wr-wl,yF);x.strokeStyle=css(mix(wall,DK,.1));x.lineWidth=1;x.beginPath();for(let b=8;b<R.view*1.2;b+=8){x.moveTo(wl,yF-b*P);x.lineTo(wr,yF-b*P)}x.stroke();x.fillStyle=trim;x.fillRect(wl,0,3*P,yF);if(!small)x.fillRect(wr-3*P,0,3*P,yF);
+ at1(px.door,()=>{box(-22,-91,44,91,trim,.5);box(-18,-87,36,80,css(lit(mix(hot,DK,.1),.42)),.4);const pn=css(lit(mix(hot,DK,.28),.42));for(const [a,b,h] of [[-14,-46,30],[2,-46,30]])box(a,b,12,h,pn,.4);box(-12,-81,24,26,glow,.5);x.fillStyle=css(lit(mix(hot,DK,.1),.42));x.fillRect(-.6,-81,1.2,26);x.fillRect(-12,-68.6,24,1.2);x.fillStyle=css(LT);x.beginPath();x.arc(14.5,-43,1.2,0,TAU);x.fill();box(-28,-7,56,7,css(lit(gray(.5),.5)),.4);cap(-28,7,56);
+  if(n>.35){x.globalAlpha=(n-.35)*.35;poly([[-12,-7-D],[12,-7-D],[22,0],[-22,0]],glow);x.globalAlpha=1}});
+ if(px.win)at1(px.win,()=>{box(-19,-84,38,52,trim,.4);box(-16,-81,32,46,glow,.3);x.fillStyle=trim;x.fillRect(-.8,-81,1.6,46);x.fillRect(-16,-59,32,1.6);box(-21,-34,42,3,trim,.4);if(D>.05){const d=Math.min(D,8);box(-20,-34-d,40,d+.5,css(white),Math.min(1.5,d/2))}});
+ // a curbside mailbox: the box sits 42 inches up, the postal standard
+ if(px.post)at1(px.post,()=>{box(-2,-42,4,42,css(lit(gray(.6),.45)));curve('M-11-41V-49Q-11-56-4-56H6Q12-56 12-49V-41Z',css(dark));curve('M-11-41V-49Q-11-56-4.5-56 2-56 2-49V-41Z',css(mix(dark,LT,.2)));box(5,-60,1.4,11,css(hot));box(1.8,-60,4.5,3.4,css(hot));if(D>.05){const D1=Math.min(D,9);x.globalAlpha=cl(D/.35);curve(`M-10.5-51Q-10-56-4-56H6Q11-56 11.5-51Q12-${54+D1} 7-${56+D1}H-5Q-11-${54+D1}-10.5-51Z`,css(white));x.globalAlpha=1}});
  // puddles: a hint of how wet, not a measurement
- const rn=z.cr+(R.rain?z.cw:0),pd=cl(rn/30)*(1-cover);if(rn>.6&&pd>0)for(const [a,b,c] of [[.36,.35,1],[.62,.62,1.25],[.8,.3,.7],[.2,.7,.8],[.5,.86,.6]]){const y=hor+(yF-hor)*(b*.8+.16),rr=(24+W*.085*Math.sqrt(pd))*c*Math.min(1,Math.sqrt(rn/3));x.fillStyle=css(mix(sky,C.rain,.35),.85);x.beginPath();x.ellipse(W*a,y,rr,rr*.16,0,0,TAU);x.fill();if(z.q.r>.1){x.strokeStyle=css(LT,.55);x.lineWidth=1;for(let j=0;j<2;j++){const f=(clock*1.3+j*.5+a)%1;x.beginPath();x.ellipse(W*a+(rnd(j+a*9+Math.floor(clock*1.3+j*.5+a))-.5)*rr,y,f*13,f*3,0,0,TAU);x.stroke()}}}
- // the dog climbs onto snow deeper than its legs
- const kd=Math.min(P*.48,(small?6:7.3)*Q/480),two=R.stake&&R.gauge;plane(W*(small?two?.6:.5:two?.32:.27),kd,()=>{x.translate(0,-Math.max(0,D-7));const f=css(dark),f2=css(mix(dark,LT,.13)),wag=Math.sin(clock*9)*.22;
-  // a small scruffy dog, about 13 inches at the shoulder
-  x.save();x.translate(8.3,-11.8);x.rotate(wag);stroke('M0 0Q3-1.5 3.6-5.6',f,1.5);x.restore();
+ const rn=z.cr+(R.rain?z.cw:0),pd=cl(rn/30)*(1-cover);const puddles=()=>{if(rn>.6&&pd>0)for(const [a,b,c] of [[.36,.35,1],[.62,.62,1.25],[.8,.3,.7],[.2,.7,.8],[.5,.86,.6]]){const y=yF+(Q-yF)*(.12+b*.62),rr=(24+W*.085*Math.sqrt(pd))*c*Math.min(1,Math.sqrt(rn/3));x.fillStyle=css(mix(sky,C.rain,.35),.85);x.beginPath();x.ellipse(W*a,y,rr,rr*.09,0,0,TAU);x.fill();if(z.q.r>.1){x.strokeStyle=css(LT,.55);x.lineWidth=1;for(let j=0;j<2;j++){const f=(clock*1.3+j*.5+a)%1;x.beginPath();x.ellipse(W*a+(rnd(j+a*9+Math.floor(clock*1.3+j*.5+a))-.5)*rr,y,f*13,f*2,0,0,TAU);x.stroke()}}}};
+ // a person, 5 foot 8 in boots and a hat, and a dog 13 inches at the shoulder. Feet on the ground, always: the snow comes to them
+ const folk=()=>{at1(px.me,()=>{const coat=css(lit(hot,.3)),co2=css(lit(mix(hot,DK,.22),.3)),leg=css(mix(dark,LT,.08)),boot=css(dark),skin=css(lit(mix(LT,DK,.14),.22)),sw=Math.sin(clock*1.6)*.6;
+   box(-7.6,-31,6.8,24,leg,1.5);box(.8,-31,6.8,24,leg,1.5);curve('M-8.6-10H-.4V0H-10.500Q-10.600-3.500-8.6-4.200Z',boot);curve('M8.6-10H.4V0H10.500Q10.600-3.500 8.6-4.200Z',boot);
+   stroke(`M-9.500-50Q-14.500-42-13.800-33`,co2,5.2);stroke(`M9.500-50Q15-44 ${17+sw}-37`,co2,5.2);x.fillStyle=boot;x.beginPath();x.arc(-13.7,-31,2.700,0,TAU);x.arc(17.4+sw,-35.300,2.700,0,TAU);x.fill();
+   curve('M-10.500-49Q-10-54.500-4-55H4Q10-54.500 10.500-49L11.500-26Q0-24-11.500-26Z',coat);x.fillStyle=co2;x.fillRect(-.4,-53,.8,28);x.fillRect(-8.500,-36,5,.9);x.fillRect(3.500,-36,5,.9);
+   x.fillStyle=skin;x.beginPath();x.ellipse(0,-60.500,4.700,5.400,0,0,TAU);x.fill();x.fillStyle=css(DK);for(const a of [-1.800,1.800]){x.beginPath();x.arc(a,-60.800,.55,0,TAU);x.fill()}stroke('M-1.400-58.300Q0-57.300 1.400-58.300',css(DK),.5);
+   curve('M-5.400-62.500Q-5.600-68 0-68 5.600-68 5.400-62.500Z',boot);box(-5.900,-63.700,11.800,2.600,leg,1.200);x.fillStyle=coat;x.beginPath();x.arc(0,-68.800,1.700,0,TAU);x.fill();box(-5.800,-56.300,11.600,3.400,css(lit(LT,.2)),1.600);box(2,-55,3.200,10,css(lit(LT,.2)),1.200)});
+  at1(px.dog,()=>{const f=css(dark),f2=css(mix(dark,LT,.13)),wag=Math.sin(clock*9)*.22;
+   x.save();x.translate(8.3,-11.8);x.rotate(wag);stroke('M0 0Q3-1.5 3.6-5.6',f,1.5);x.restore();
   stroke('M-4.3-6L-4.6-.8',f2,1.9);stroke('M6-6.500L7.7-4 6.9-.8',f2,1.9);
-  curve('M-7.5-12.500Q-3-13.6 3-13Q8.5-13.2 9.3-10Q9.7-6.5 6.8-5.600Q4.5-6.4 1.5-5.500L.6-4.7-.4-5.3-1.6-4.5-2.7-5.2-4-4.3-6.2-4.900Q-9-7-8.5-10Z',f);
-  stroke('M-6-6L-6.2-.8',f,2.1);stroke('M7.7-7.500L9-4.2 8.3-.8',f,2.1);stroke('M-6.3-.7H-7.300M8.2-.7H7.200M-4.7-.7H-5.600M6.8-.7H5.9',f,1.4);
-  curve('M-10.8-19.300Q-8-20.8-5.9-18.900Q-4.4-17-4.6-13.500L-5-9.5-9-9.3-9.6-13Q-11-12.6-13.4-12.900Q-15.2-13.2-14.9-15Q-14.5-16.2-12.3-16.400Z',f);curve('M-7.9-19.300Q-5-20.3-3.7-17.5-3-15.3-4-13.6-6.4-14.5-7.6-17Z',f2);curve('M-13.8-13.2Q-13.6-11.4-12.2-11.5-10.4-11.4-9.6-12.8Z',f);
-  x.fillStyle=css(LT);x.beginPath();x.arc(-10.4,-16.7,.42,0,TAU);x.fill();x.fillStyle=css(mix(dark,LT,.35));x.beginPath();x.arc(-14.7,-15,.75,0,TAU);x.fill();curve('M-9.7-12.200Q-7-10.8-4.3-12.200L-4.2-10.200Q-7-8.9-9.7-10.300ZM-6-10L-4.3-10-3.7-6.3-6.2-6.500Z',css(hot))});ground(kd);
+   curve('M-7.5-12.500Q-3-13.6 3-13Q8.5-13.2 9.3-10Q9.7-6.5 6.8-5.600Q4.5-6.4 1.5-5.500L.6-4.7-.4-5.3-1.6-4.5-2.7-5.2-4-4.3-6.2-4.900Q-9-7-8.5-10Z',f);
+   stroke('M-6-6L-6.2-.8',f,2.1);stroke('M7.7-7.500L9-4.2 8.3-.8',f,2.1);stroke('M-6.3-.7H-7.300M8.2-.7H7.200M-4.7-.7H-5.600M6.8-.7H5.9',f,1.4);
+   curve('M-10.8-19.300Q-8-20.8-5.9-18.900Q-4.4-17-4.6-13.500L-5-9.5-9-9.3-9.6-13Q-11-12.6-13.4-12.900Q-15.2-13.2-14.9-15Q-14.5-16.2-12.3-16.400Z',f);curve('M-7.9-19.300Q-5-20.3-3.7-17.5-3-15.3-4-13.6-6.4-14.5-7.6-17Z',f2);curve('M-13.8-13.2Q-13.6-11.4-12.2-11.5-10.4-11.4-9.6-12.8Z',f);
+   x.fillStyle=css(LT);x.beginPath();x.arc(-10.4,-16.7,.42,0,TAU);x.fill();x.fillStyle=css(mix(dark,LT,.35));x.beginPath();x.arc(-14.7,-15,.75,0,TAU);x.fill();curve('M-9.7-12.200Q-7-10.8-4.3-12.200L-4.2-10.200Q-7-8.9-9.7-10.300ZM-6-10L-4.3-10-3.7-6.3-6.2-6.500Z',css(hot))
+   if(D>17){const c=css(lit(hot,.2));stroke('M-15.800-13.500Q-18.500-13.500-18.500-17V-31',c,1.700);box(-19.700,-32.500,2.400,3,css(lit(LT,.2)),.8)}})};
+ folk();puddles();
  // front: the stake, then the cut edge of the snow that buries its foot
  const X0=small?26:W*.07,fnt=(z,b=600)=>x.font=`${b} ${z}px Barlow,sans-serif`,bw=40;
  if(R.stake){const u=S.metric?1/2.54:1,top=R.top,st=(S.metric?[5,10,20,50]:[1,2,4,6,12,24]).find(v=>v*u*P>=27);box(X0-bw/2,yF-top*P-8,bw,top*P+8,css(mix(LT,DK,n*.12)),3);x.strokeStyle=x.fillStyle=css(DK);x.lineWidth=1.5;fnt(14,700);x.textAlign='right';x.textBaseline='middle';
   for(let v=1;v*u<=top+.01;v++){const y=yF-v*u*P,big=v%st===0;if(!big&&u*P<4&&v%(st/2))continue;x.beginPath();x.moveTo(X0-bw/2,y);x.lineTo(X0-bw/2+(big?13:7),y);x.stroke();if(big)x.fillText(v,X0+bw/2-4,y+.5)}}
- x.fillStyle=css(soil);x.fillRect(0,yF,W,Q-yF);if(D>.02){x.fillStyle=css(face);x.beginPath();x.moveTo(0,yF+1);const wob=Math.min(D*.25,.35)*P;x.lineTo(-9,yF+1);for(let X=-9;X<=W+8;X+=8)x.lineTo(X,yF-D*P+(Math.sin(X/47)+Math.sin(X/19+1)*.5)*wob*cl(Math.abs(X-X0)/90-.4));x.lineTo(W+8,yF+1);x.fill();x.strokeStyle=css(white);x.lineWidth=Math.min(5,1+D*P*.3);x.stroke()}
+ x.fillStyle=css(soil);x.fillRect(0,yF,W,Q-yF);if(D>.02){x.fillStyle=css(face);x.beginPath();x.moveTo(0,yF+1);const wob=Math.min(D*.25,.35)*P;x.lineTo(-9,yF+1);for(let X=-9;X<=W+8;X+=8)x.lineTo(X,yF-D*P+(Math.sin(X/47)+Math.sin(X/19+1)*.5)*wob*cl(Math.abs(X-X0)/90-.4));x.lineTo(W+8,yF+1);x.fill();x.strokeStyle=css(white);x.lineWidth=Math.min(5,1+D*P*.3);x.stroke();x.save();x.beginPath();x.rect(0,yF-D*P+2,W,D*P-2);x.clip();x.globalAlpha=.2;folk();x.restore()}
  // rain gauge: a narrow tube that stretches the scale, as real ones do
  const flag=(X,y,t,on)=>{fnt(15,700);x.textAlign='left';x.textBaseline='middle';const w=x.measureText(t).width+16;y=cl(y,16,Q-16);if(on)box(X,y-13,w,26,css(DK),4),x.lineWidth=1,x.strokeStyle=css(LT,.5),x.beginPath(),x.roundRect(X,y-13,w,26,4),x.stroke();x.fillStyle=css(on?LT:n>.5?LT:DK);x.fillText(t,X+8,y+.5)};
- let gx=0,yb=0,gh=0;if(R.gauge){gx=X0+(R.stake?small?84:100:6);const hi=R.maxS*P;yb=yF-(R.stake?Math.max(hi+10,Q*.2):16);gh=yb-Q*.13;box(gx-3,yb,6,yF-yb,css(lit(gray(.6),.4)));box(gx-24,yb-gh-10,50,gh+18,css(mix(LT,DK,n*.12)),4);const rw=liq(wet(R,z.cw,z.cr)),fh=cl(rw/R.gtop)*gh;box(gx-19,yb-gh,15,gh,css(gray(.12)),3);box(gx-19,yb-fh,15,fh,css(mix(C.rain,hot,C.dk?0:.35)),Math.min(3,fh/2));x.fillStyle=x.strokeStyle=css(DK);x.lineWidth=1.5;x.textAlign='left';x.textBaseline='middle';fnt(13,700);const m=gh<150?2:4;for(let i=1;i<=m;i++){const y=yb-gh*i/m,v=R.gtop*i/m;x.beginPath();x.moveTo(gx-3,y);x.lineTo(gx+1,y);x.stroke();x.fillText(+v.toFixed(2)+'',gx+3,y+(i===m?3:0),22)}}
+ let gx=0,yb=0,gh=0;if(R.gauge){gx=X0+(R.stake?small?84:100:6);const hi=R.maxS*P;yb=yF-(R.stake?Math.max(hi+10,Q*.2):16);gh=Math.min(yb-Q*.13,Q*.46);box(gx-3,yb,6,yF-yb,css(lit(gray(.6),.4)));box(gx-24,yb-gh-10,50,gh+18,css(mix(LT,DK,n*.12)),4);const rw=liq(wet(R,z.cw,z.cr)),fh=cl(rw/R.gtop)*gh;box(gx-19,yb-gh,15,gh,css(gray(.12)),3);box(gx-19,yb-fh,15,fh,css(mix(C.rain,hot,C.dk?0:.35)),Math.min(3,fh/2));x.fillStyle=x.strokeStyle=css(DK);x.lineWidth=1.5;x.textAlign='left';x.textBaseline='middle';fnt(13,700);const m=gh<150?2:4;for(let i=1;i<=m;i++){const y=yb-gh*i/m,v=R.gtop*i/m;x.beginPath();x.moveTo(gx-3,y);x.lineTo(gx+1,y);x.stroke();x.fillText(+v.toFixed(2)+'',gx+3,y+(i===m?3:0),22)}}
  // what is falling
  const area=W*Q/3e5,sl=cl(gust/70,0,1.3),sr=sn(z.q.w),rr=z.q.r+(sr<.01?z.q.w:0),fall=(m,sp,f)=>{for(let i=0;i<m;i++){const a=rnd(i+1),b=rnd(i+501),c=rnd(i+907),v=sp*(.6+c*.8),y=((b*1.1+clock*v)%1.1)*Q-Q*.05;f((((a+clock*v*sl*.55*Q/W+(b-.5)*.02*Math.sin(clock+i))%1)+1)%1*W,y,c)}};
  x.save();x.beginPath();x.rect(0,0,W,yF-D*P);x.clip();
@@ -1875,13 +1876,15 @@ function render(){
  if(R.stake){const y=yF-D*P;x.strokeStyle=css(hot);x.lineWidth=3;x.beginPath();x.moveTo(X0-bw/2-3,y);x.lineTo(X0+bw/2+9,y);x.stroke();flag(X0+bw/2+9,y,fs(D)+' '+lenU(),1);if(src!==OURS){const o=sn(at(R.o,pos).cw),yo=yF-o*P;x.setLineDash([5,4]);x.strokeStyle=css(n>.5?LT:DK);x.lineWidth=2;x.beginPath();x.moveTo(X0-bw/2,yo);x.lineTo(X0+bw/2+9,yo);x.stroke();x.setLineDash([]);const g=Math.abs(yo-y)<25?(yo<=y?-26:26):0;flag(X0+bw/2+9,cl(y+(g||yo-y),16,Q-16),'Ours: '+fs(o),1)}}
  if(R.gauge&&!R.stake){const v=wet(R,z.cw,z.cr);flag(gx+30,yb-cl(liq(v)/R.gtop)*gh,fr(v)+' '+liqU(),1)}
  label(z,D,alt,T0)}
+// where the snow comes to, in body parts
+const lvl=(d,a)=>a.filter(q=>d>=q[0]).at(-1)?.[1],DOG=[[.3,'on his paws'],[2,'over his paws'],[4.5,'belly deep'],[9,'up his sides'],[13,'over his back'],[16,'up to his eyes'],[20,'under it, snorkel on'],[32,'fully under']],YOU=[[.3,'on your boots'],[2,'over your toes'],[5,'ankle deep'],[10,'over your boots'],[17,'knee deep'],[24,'thigh deep'],[33,'hip deep'],[40,'waist deep'],[48,'chest deep'],[57,'over your head']];
 function label(z,D,alt,T0){
  const e=R.e,q=z.q,i=pos>=R.s.h.length?R.s.h.length:z.i,snowy=q.w>=q.r&&sn(q.w)>=.01,rate=snowy?sn(q.w):wet(R,q.w,q.r),tw=wet(R,z.cw,z.cr),end=pos>=R.s.h.length,dry=end||(snowy?rate<.01:rate<.05);
  const set=(k,v)=>{const a=N$(k);if(a.textContent!==v)a.textContent=v},sky=alt>0?'Daylight':alt>-6?'Twilight':'Night',lab=ft('h',R.s.A+i*H);
- set('h',lab);set('sky',sky+(q.g>=30&&W>=600?`, gusts ${spd(q.g)} ${S.metric?'km/h':'mph'}`:''));set('t',z.t==null?'n/a':T(z.t));
+ set('ref',!R.stake?'':D<.3?'Nothing to wade through yet.':`Dog: ${lvl(D,DOG)}. You: ${lvl(D,YOU)}.`);set('h',lab);set('sky',sky+(q.g>=30&&W>=600?`, gusts ${spd(q.g)} ${S.metric?'km/h':'mph'}`:''));set('t',z.t==null?'n/a':T(z.t));
  const r=snowy?depth(rate):0;set('r',dry?(end?'Done':'Dry'):snowy?(r<.05?'Under 0.1':nice(r))+' '+lenU():fr(rate)+' '+liqU());set('ru',dry?'Falling now':(snowy?'Snow':'Rain')+' per hour');
  const ws=R.rain?R.s.cw<=R.s.cr:0,ot=ws?(D>=.1?`, plus ${fs(D)} ${lenU()} snow`:''):z.cr>=.5?`, plus ${fr(z.cr)} ${liqU()} rain`:'';set('c',ws?fr(tw)+' '+liqU():fs(D)+' '+lenU());set('cu',(ws?'Rain':'Snow')+(end?' in all':' so far')+ot);
- const k=[src,i,R.sig].join();if(k!==said){said=k;const a=`${src}, ${lab}. ${sky}, ${N$('t').textContent}. ${N$('ru').textContent}: ${N$('r').textContent}. ${N$('cu').textContent}: ${N$('c').textContent}.`;cv.setAttribute('aria-label','A front yard with a house, a dog and a measuring stick. '+a);const sl=N$('sl');sl.value=i;sl.setAttribute('aria-valuetext',a);[...N$('bars').querySelectorAll('i')].forEach((b,j)=>b.classList.toggle('on',j<=i))}}
+ const k=[src,i,R.sig].join();if(k!==said){said=k;const a=`${src}, ${lab}. ${sky}, ${N$('t').textContent}. ${N$('ru').textContent}: ${N$('r').textContent}. ${N$('cu').textContent}: ${N$('c').textContent}.`;cv.setAttribute('aria-label','A front door with a person, a dog and a measuring stick, all to the same scale. '+N$('ref').textContent+' '+a);const sl=N$('sl');sl.value=i;sl.setAttribute('aria-valuetext',a);[...N$('bars').querySelectorAll('i')].forEach((b,j)=>b.classList.toggle('on',j<=i))}}
 // ---------- playing ----------
 const vis=()=>FR&&!document.hidden&&document.body.dataset.v==='storm';
 function loop(t){raf=0;if(!playing||!vis()||!R)return;raf=requestAnimationFrame(loop);if(t-last<31)return;const dt=Math.min(.1,(t-last)/1000);last=t;const n=R.s.h.length;pos=Math.min(n,pos+dt*cl(n/17,1,3.5));if(!calm.matches)clock+=dt;else if(Math.floor(pos)===R.shown&&pos<n)return;
@@ -1895,15 +1898,16 @@ function draw(e){
  const K=[OURS,...e.rows.filter(r=>r.full).map(r=>r.m.k)];if(!K.includes(src))src=OURS;
  const o=series(e,OURS),s=src===OURS?o:series(e,src),fresh=!R||R.run!==S.run||Math.abs(R.e.start-e.start)>12*H&&(e.a>R.e.b||e.b<R.e.a);
  colors();const g=[S.run,S.metric,S.ratio,src,K,s.A,cv.clientWidth,C.dk,s.h.map(q=>[q.w,q.r,q.t,q.g].map(v=>v==null?'':v.toFixed(2))),o.cw.toFixed(3),o.cr.toFixed(3),e.rows.map(r=>r.snow.toFixed(2)+r.p.toFixed(1))].join('|');if(g===sig&&R){R.e=e;return}sig=g;
- const was=R&&!fresh?R.s.A+pos*H:0,rain=e.kind==='rain',V=e.rows.filter(r=>r.full),maxS=Math.max(o.snow,...V.map(r=>r.snow)),maxR=Math.max(rain?e.water.mid:o.cr,...V.map(r=>rain?r.p:r.p-r.w)),stake=!rain||maxS>=1,gauge=rain||o.cr>=5||maxR>=15,top=[12,24,36,48,72,96,144,240].find(v=>v>=maxS*(gauge?1.7:1.3))||400;
- // the yard is always seen from close up: 1 inch on the stick is the same size for every model
- R={run:S.run,e,s,o,rain,maxS,top:Math.max(top,24),stake,gauge,sig:g.length+src+s.cw,dpr:0};R.ppi=480*.76/R.top;
+ const was=R&&!fresh?R.s.A+pos*H:0,rain=e.kind==='rain',V=e.rows.filter(r=>r.full),maxS=Math.max(o.snow,...V.map(r=>r.snow)),maxR=Math.max(rain?e.water.mid:o.cr,...V.map(r=>rain?r.p:r.p-r.w)),stake=!rain||maxS>=1,gauge=rain||o.cr>=5||maxR>=15,top=[24,36,48,72,96,144,240].find(v=>v>=maxS*1.2)||400;
+ // one scale for everything: door, person, dog, mailbox and stick all stand at the same line, so an inch is an inch
+ R={run:S.run,e,s,o,rain,maxS,top:Math.max(top,24),stake,gauge,sig:g.length+src+s.cw,dpr:0};
+ R.view=Math.max(86,maxS*1.3);R.ppi=480*.85/R.view;
  const gm=liq(maxR);R.gtop=(S.metric?[5,10,20,40,80,120,200,400]:[.2,.4,1,2,4,6,8,12,20]).find(v=>v>=gm)||gm;
  R.peak=Math.max(rain?1:S.ratio*.6,...[o,...V.map(r=>({h:Object.entries(S.data[r.m.k].h).filter(([t])=>t>=e.a&&t<=e.b).map(([,q])=>({w:q.w,r:Math.max(0,q.p-q.w)}))}))].flatMap(z=>z.h.map(q=>q.w*(rain?1:S.ratio)+q.r)));
  const n=s.h.length,sl=N$('sl');sl.max=n;pos=was?cl((was-s.A)/H,0,n):calm.matches?n:0;
  keep(()=>btns(N$('src'),K.map(k=>[k,k]),src,k=>{src=k;if(pos>=R.s.h.length&&!calm.matches){pos=0;user=false}later0()}));
  N$('cap').textContent=caption(e,s);N$('key').textContent=`Bars: how hard it falls each hour.${o.cr>1||rain?' Lighter blue is snow, darker is rain.':''}`;
- N$('n').textContent=(src===OURS?`Our hours are the models' average, adjusted to add up to our best guess of ${rain?fr(e.water.mid)+' '+liqU():fs(e.snow.mid)+' '+lenU()}. Averaging softens the peaks. `:`These are the ${src} model's own hours. `)+(stake?'The yard starts bare and new snow only adds up. Real snow settles and melts, so your ruler may read lower. ':'')+(gauge?'The rain gauge is stretched so small amounts show. Puddles are just for looks. ':'')+(rain&&s.cw>.5?'The rain total includes melted snow. ':'');
+ N$('n').textContent=(src===OURS?`Our hours are the models' average, adjusted to add up to our best guess of ${rain?fr(e.water.mid)+' '+liqU():fs(e.snow.mid)+' '+lenU()}. Averaging softens the peaks. `:`These are the ${src} model's own hours. `)+(stake?'Everything is drawn to one scale: the door is 80 inches, the person 5 foot 8, the dog 13 inches at the shoulder. The yard starts bare and new snow only adds up. Real snow settles and melts, so your ruler may read lower. ':'')+(gauge?'The rain gauge is stretched so small amounts show. Puddles are just for looks. ':'')+(rain&&s.cw>.5?'The rain total includes melted snow. ':'');
  if(!size())return;bars();if(fresh){user=false;play(false)}render();if(fresh||!user&&pos<n)go()}
 const later0=()=>{const e=S.events[S.ev];if(e){draw(e);if(!playing&&!user)go()}};
 const go=()=>{if(R&&vis()&&!calm.matches&&!user&&!playing&&pos<R.s.h.length)play(true)};
