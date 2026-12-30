@@ -1,6 +1,7 @@
 """The referee. Runs after forecast.py: opens a contest when a town has snow coming, collects the sealed calls once it closes, grades them against
 people with rulers, and writes the season. Writes out/storms.json, out/r/<storm>.json and out/season.json.
 Ski mountains are graded only on the storm total the mountain itself reports, typed into game/official.json as {"storm id": [inches, "where it was reported"]}.
+To move an old player's results onto a new one (new phone, new address), add {"old code": "new code"} to game/same.json.
 To remove someone, add their player code (shown when you tap a name on the board) to game/blocked.json."""
 import json,os,sys,time,math,re,hashlib,shutil,datetime,urllib.request,urllib.parse
 from zoneinfo import ZoneInfo
@@ -141,12 +142,15 @@ def run():
     os.makedirs(OUT+'/r',exist_ok=True);T=load(PREV+'/storms.json',{'storms':[]})['storms']
     if os.path.isdir(PREV+'/r'): shutil.copytree(PREV+'/r',OUT+'/r',dirs_exist_ok=True)
     R={k:json.load(open(f'{OUT}/m/{k.replace(" ","_")}.json')) for k in M if os.path.exists(f'{OUT}/m/{k.replace(" ","_")}.json')}
-    OFF=load(HERE+'/official.json',{});ids=list(A);T=[s for s in T if s['town'] in A];contests(T,Snow(R,ids),ids)
+    OFF=load(HERE+'/official.json',{});SAME=load(HERE+'/same.json',{});ids=list(A);T=[s for s in T if s['town'] in A];contests(T,Snow(R,ids),ids)
     for s in T:
         p=f'{OUT}/r/{s["id"]}.json';r=load(p,None);shut=min(s['lock'],s['st'])
         if r is None and NOW>s['lock']+60:
             try: r={**{k:s[k] for k in('id','town','lock','st','a','b','m','q')},'calls':calls(s)};json.dump(r,open(p,'w'),separators=(',',':'))
             except Exception as e: print('calls',s['id'],repr(e)[:160]);continue
+        if r: # one person, one call per storm: the newer player wins if both called it
+            got={c[0] for c in r['calls']};r['calls']=[[SAME.get(c[0],c[0]),*c[1:]] for c in r['calls'] if SAME.get(c[0]) not in got]
+            if 'e' in r: r['e']=[[e[0],SAME.get(e[1],e[1]),*e[2:]] for e in r['e'] if e[0]!='p' or SAME.get(e[1]) not in got]
         if r and s.get('done') is None and s['a']-s['lock']>12*H: s.update(done=0,why='moved')
         if r and A[s['town']].get('ski'):
             if s.get('why')=='moved': pass
@@ -174,7 +178,7 @@ def run():
         pl=[e for e in r['e'] if e[0]=='p'];best=abs(pl[0][3]-r['truth']) if len(pl)>1 else None
         for kind,k,n,v,sc,pt in r['e']:
             if kind=='p':
-                q=P.setdefault(k,{'n':n,'town':r['town'],'l':0,'pt':[],'sc':[],'w':0});q['pt'].append(pt);q['sc'].append(sc);q['w']+=best is not None and abs(v-r['truth'])<=best+1e-9
+                k=SAME.get(k,k);q=P.setdefault(k,{'n':n,'town':r['town'],'l':0,'pt':[],'sc':[],'w':0});q['pt'].append(pt);q['sc'].append(sc);q['w']+=best is not None and abs(v-r['truth'])<=best+1e-9
                 if r['lock']>=q['l']: q.update(n=n,town=r['town'],l=r['lock'])
             else: q=MT.setdefault(r['town'],{}).setdefault(n,[]);q.append(pt)
     blk=set(load(HERE+'/blocked.json',[]));top=lambda x:sum(sorted(x,reverse=True)[:10])
