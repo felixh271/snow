@@ -1,5 +1,6 @@
 """The referee. Runs after forecast.py: opens a contest when a town has snow coming, collects the sealed calls once it closes, grades them against
 people with rulers, and writes the season. Writes out/storms.json, out/r/<storm>.json and out/season.json.
+Ski mountains are graded only on the storm total the mountain itself reports, typed into game/official.json as {"storm id": [inches, "where it was reported"]}.
 To remove someone, add their player code (shown when you tap a name on the board) to game/blocked.json."""
 import json,os,sys,time,math,re,hashlib,shutil,datetime,urllib.request,urllib.parse
 from zoneinfo import ZoneInfo
@@ -70,19 +71,19 @@ def contests(T,sn,ids):
         live=[s for s in T if s['town']==a and s['b']>NOW-6*H];sp=sn.spells(j)
         for s in live:
             if NOW>=min(s['lock'],s['st']): continue
-            near=[x for x in sp if x[0]<s['b']+12*H and x[1]>s['a']-12*H];g=None
-            if near: x=max(near,key=lambda x:min(x[1],s['b']+12*H)-max(x[0],s['a']-12*H));g=judge(sn,j,*x)
+            # the window may be refined, but it stays with the storm it was opened for, even when that storm fizzles
+            o=s.setdefault('w0',[s['lock'],max(s['b'],s['lock']+6*H)]);near=[x for x in sp if x[0]<o[1] and x[1]>o[0] and abs(x[0]-o[0])<=12*H];g=None
+            x=max(near,key=lambda x:min(x[1],o[1])-max(x[0],o[0])) if near else tuple(o);g=judge(sn,j,*x)
             if g: s['a'],s['b']=x;s['st']=x[0]
-            else: g=judge(sn,j,s['a'],s['b'])
             if g: s['m']={k:inch(v) for k,v in g[0].items()};s['q']=g[1];s['upd']=int(NOW)
-        if any(s['b']>NOW and s['town']==a for s in T): continue
+        if any(s['b']>NOW and s['town']==a and s.get('done')!=0 for s in T): continue
         for x in sp:
             if not 6*H<=x[0]-NOW<=96*H: continue
             g=judge(sn,j,*x)
             if not g or g[1][1]<1: continue
             i=f'{a}-{x[0]}'
             if any(s['id']==i or s['town']==a and s['b']>x[0]-6*H for s in T): break
-            T.append({'id':i,'town':a,'lock':x[0],'st':x[0],'a':x[0],'b':x[1],'m':{k:inch(v) for k,v in g[0].items()},'q':g[1],'made':int(NOW),'upd':int(NOW)});break
+            T.append({'id':i,'town':a,'lock':x[0],'st':x[0],'a':x[0],'b':x[1],'w0':list(x),'m':{k:inch(v) for k,v in g[0].items()},'q':g[1],'made':int(NOW),'upd':int(NOW)});break
 # ---------- sealed calls ----------
 BAD=re.compile('|'.join(['fuck','shit','cunt','nigg','fag','bitch','rape','nazi','hitler','penis','vagin','dick','cock','pussy','slut','whore','porn','retard','kike','spic','chink','kkk','jizz','cum','anus','twat','wank']))
 def nick(n,pid):
@@ -140,20 +141,28 @@ def run():
     os.makedirs(OUT+'/r',exist_ok=True);T=load(PREV+'/storms.json',{'storms':[]})['storms']
     if os.path.isdir(PREV+'/r'): shutil.copytree(PREV+'/r',OUT+'/r',dirs_exist_ok=True)
     R={k:json.load(open(f'{OUT}/m/{k.replace(" ","_")}.json')) for k in M if os.path.exists(f'{OUT}/m/{k.replace(" ","_")}.json')}
-    ids=list(A);T=[s for s in T if s['town'] in A];contests(T,Snow(R,ids),ids)
+    OFF=load(HERE+'/official.json',{});ids=list(A);T=[s for s in T if s['town'] in A];contests(T,Snow(R,ids),ids)
     for s in T:
         p=f'{OUT}/r/{s["id"]}.json';r=load(p,None);shut=min(s['lock'],s['st'])
         if r is None and NOW>s['lock']+60:
             try: r={**{k:s[k] for k in('id','town','lock','st','a','b','m','q')},'calls':calls(s)};json.dump(r,open(p,'w'),separators=(',',':'))
             except Exception as e: print('calls',s['id'],repr(e)[:160]);continue
-        if r and s.get('done') is None and NOW>due(s)+4*H:
+        if r and s.get('done') is None and s['a']-s['lock']>12*H: s.update(done=0,why='moved')
+        if r and A[s['town']].get('ski'):
+            if s.get('why')=='moved': pass
+            elif s['id'] in OFF and NOW>s['b']: r.pop('n',None);r.update(truth=round(float(OFF[s['id']][0]),1),src=str(OFF[s['id']][1]));grade(r);s.update(truth=r['truth'],done=1)
+            else:
+                for k in('truth','n','lo','hi','e','src'): r.pop(k,None)
+                s.pop('truth',None);s.pop('done',None)
+                if NOW>s['b']+7*86400: s.update(done=0,why='mountain')
+        elif r and s.get('done') is None and NOW>due(s)+4*H:
             try: V=measure(s)
             except Exception as e: print('measure',s['id'],repr(e)[:160]);continue
             old=NOW-due(s)
             if len(V)>=3 or V and old>48*H: r.update(truth=round(float(np.median(V)),1),n=len(V),lo=V[0],hi=V[-1]);grade(r);s['truth']=r['truth']
             if old>40*H and 'truth' in r: s['done']=1
             elif old>96*H: s['done']=0 # nobody measured it, so it does not count
-            json.dump(r,open(p,'w'),separators=(',',':'))
+        if r: json.dump(r,open(p,'w'),separators=(',',':'))
         s['n']=len(r['calls']) if r else None
     T=[s for s in T if s['b']>NOW-21*86400]
     json.dump({'at':int(NOW),'storms':T},open(OUT+'/storms.json','w'),separators=(',',':'))

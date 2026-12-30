@@ -10,3 +10,5 @@
 `firestore.rules` is what goes in Firebase under Firestore > Rules. Every change to it is tested by `test/rules.mjs` on GitHub.
 
 The Firebase key in the page is public by design. The rules do the protecting.
+
+**Ski mountains** are graded only on the storm total the mountain itself reports. Add it to `official.json`, like `"killington-vt-1798448400": [11, "Killington Resort, December 29"]`. The storm id is in `storms.json` on the `game-data` branch. With no total after a week, the contest does not count.

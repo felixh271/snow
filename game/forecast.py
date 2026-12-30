@@ -88,7 +88,7 @@ def blend(X,lead):
     V=[]
     for f,ks in F.items():
         u=[.5 if k in AI else 1 for k in ks];V+=[(X[k],w[f]*q/sum(u)) for k,q in zip(ks,u)]
-    return [wq(V,q) for q in(.15,.5,.85)] if sum(F_ in F for F_ in('ec','us','ca','ot'))>=3 else None
+    return [wq(V,q) for q in(.1,.5,.9)] if sum(F_ in F for F_ in('ec','us','ca','ot'))>=3 else None
 if __name__=='__main__':
     shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT+'/t');os.makedirs(OUT+'/m');R={}
     for k in M:
